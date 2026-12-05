@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: life-rpg-go
+    runtime: go
+    plan: free
+    region: singapore
+    buildCommand: go test ./... && go build -o life ./cmd/life
+    startCommand: ./life
+    healthCheckPath: /healthz
