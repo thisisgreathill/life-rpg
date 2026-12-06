@@ -1,7 +1,7 @@
-# Life RPG v0.2
+# Life RPG v0.4
 
-Go standard library web application with a responsive game UI, city navigation, missions, XP, skills, awards and browser-local journal, gym, learning, finance and inventory records.
+Go standard-library preview. Personal development (12 skills), daily objectives, simulated jobs and salary, companies, paper stocks, virtual properties, NPC reputation, journal, finance and inventory. Partner network is an inactive catalog; no real affiliates or transactions.
 
 Run: `go run ./cmd/life`. Test: `go test ./...`.
 
-Preview only: no accounts or database. XP is stored in an unsigned cookie and is not trusted for multiplayer; additional records are browser-local. No real payments. Do not store sensitive information. The existing v0.1 cookie and journal are retained.
+Preview: personal records and virtual economy remain browser-local; original mission XP uses an unsigned cookie. No accounts, PostgreSQL, trusted multiplayer, live market feed or AI. Do not enter sensitive data. No real payments. Free Render service.
