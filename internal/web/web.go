@@ -5,6 +5,7 @@ var markup string
 var page=template.Must(template.New("life").Parse(markup))
 func Handler()http.Handler{return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
 w.Header().Set("Cache-Control","no-store");w.Header().Set("X-Content-Type-Options","nosniff");w.Header().Set("Referrer-Policy","no-referrer")
+if r.URL.Path=="/api/v1/market"{marketQuotes(w,r);return}
 if r.URL.Path!="/"&&r.URL.Path!="/api/v1/character"&&r.URL.Path!="/healthz"{http.NotFound(w,r);return}
 if r.URL.Path=="/healthz"{w.Write([]byte("ok"));return}
 s:=game.State{};if c,e:=r.Cookie("life_demo");e==nil{p:=strings.Split(c.Value,".");if len(p)==9{s.Day=p[0];s.Mask,_=strconv.Atoi(p[1]);s.Mask&=127;for i:=range s.Counts{n,_:=strconv.Atoi(p[i+2]);if n>=0&&n<=100000{s.Counts[i]=n}}}}
