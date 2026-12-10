@@ -28,5 +28,31 @@ function buildImported(T,p,source,options){
  for(let f=1;f<=3;f++)for(let col=0;col<3;col++){const n=names.get(IMPORTED_NAMES[4]).clone(true);n.position.set(-5+col*10/3,f*3,-5.025);n.rotation.set(0,Math.PI,0);n.scale.set(10/9,1,1);n.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});front.add(n)}
  shell.group.add(front);return shell;
 }
-root.NovaArchitecture={validate,facing,plan,build,importedPlan,buildImported};
+
+ // Shared metric road geometry. Interrupt curbs and markings at all junctions.
+function streetPlan(){
+ const roads=[-9,9],half=2.75,sidewalk=1.25,outer=half+sidewalk;
+ const parts=[],put=(tag,x,z,w,d)=>parts.push({tag,x,z,w,d});
+ for(const vertical of [true,false]){
+  const limit=vertical?36:39;
+  const add=(tag,c,t,w,d)=>vertical?put(tag,c,t,w,d):put(tag,t,c,d,w);
+  const spans=[[-limit,-9-outer],[-9+outer,9-outer],[9+outer,limit]];
+  for(const c of roads){
+   add("asphalt",c,0,half*2,limit*2);
+   for(const [lo,hi] of spans){
+    for(const s of [-1,1]){
+     add("sidewalk",c+s*(half+sidewalk/2),(lo+hi)/2,sidewalk,hi-lo);
+     add("curb",c+s*(half+.075),(lo+hi)/2,.15,hi-lo);
+     add("edge",c+s*(half-.16),(lo+hi)/2,.07,hi-lo);
+    }
+    for(let t=lo+2;t+1<=hi-1;t+=4)add("dash",c,t,.09,1.7);
+   }
+   for(const cross of roads)for(const side of [-1,1])for(let i=-4;i<=4;i++)
+    add("crosswalk",c+i*.55,cross+side*(half+.6),.30,.95);
+  }
+ }
+ return {roads,half,sidewalk,outer,parts};
+}
+
+root.NovaArchitecture={validate,facing,streetPlan,plan,build,importedPlan,buildImported};
 })(globalThis);
