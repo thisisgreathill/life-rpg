@@ -54,6 +54,86 @@
         "z": 12.2
       },
       "floors": 3
+    },
+    {
+      "id": "development",
+      "family": "deco",
+      "name": "Nova Academy",
+      "x": -18,
+      "z": -18,
+      "w": 10,
+      "d": 10,
+      "h": 9,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": -18,
+        "z": -12.2
+      }
+    },
+    {
+      "id": "jobs",
+      "family": "modern",
+      "name": "Career Center",
+      "x": 0,
+      "z": -18,
+      "w": 10,
+      "d": 10,
+      "h": 11.8,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": 0,
+        "z": -12.2
+      }
+    },
+    {
+      "id": "exchange",
+      "family": "modern",
+      "name": "Nova Exchange",
+      "x": 18,
+      "z": -18,
+      "w": 10,
+      "d": 10,
+      "h": 12,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": 18,
+        "z": -12.2
+      }
+    },
+    {
+      "id": "gym",
+      "family": "coastal",
+      "name": "Wellness",
+      "x": -18,
+      "z": 0,
+      "w": 10,
+      "d": 10,
+      "h": 6.5,
+      "floors": 2,
+      "facing": "east",
+      "entry": {
+        "x": -12.2,
+        "z": 0
+      }
+    },
+    {
+      "id": "companies",
+      "family": "deco",
+      "name": "Enterprise",
+      "x": 18,
+      "z": 0,
+      "w": 10,
+      "d": 10,
+      "h": 11.5,
+      "floors": 3,
+      "facing": "west",
+      "entry": {
+        "x": 12.2,
+        "z": 0
+      }
     }
   ]
 }
