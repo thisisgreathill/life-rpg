@@ -281,3 +281,23 @@ pub extern "C" fn life_facade_color(family: u32, index: u32) -> u32 {
             .unwrap_or(u32::MAX)
     })
 }
+
+#[no_mangle]
+pub extern "C" fn life_imported_facade_count(height: f64, floors: u32) -> u32 {
+    crate::glb::coastal_facade(height, floors).map_or(0, |parts| parts.len() as u32)
+}
+
+#[no_mangle]
+pub extern "C" fn life_imported_facade_field(index: u32, field: u32) -> f64 {
+    let parts = crate::glb::coastal_facade(9.0, 3).unwrap_or_default();
+    let Some(part) = parts.get(index as usize) else {
+        return f64::NAN;
+    };
+    match field {
+        0 => f64::from(part.node),
+        1..=3 => part.position[(field - 1) as usize],
+        4 => part.rotation_y,
+        5..=7 => part.scale[(field - 5) as usize],
+        _ => f64::NAN,
+    }
+}
