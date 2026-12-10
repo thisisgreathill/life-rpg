@@ -141,7 +141,63 @@ jobs:
         run: |
           go test -count=1 ./...
           go build -o /tmp/life-browser ./cmd/life
+      - name: Verify visible Rust dressing in the playable city
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          PORT=18767 /tmp/life-browser > /tmp/life-playable.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-playable.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18767/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          cd tools/browser-smoke
+          ENGINE_SERVER_URL=http://127.0.0.1:18767 go test -mod=readonly -v -count=1 -timeout=120s -run '^TestPlayableRustDressing
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          PORT=18766 /tmp/life-browser > /tmp/life-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-browser.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18766/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
+          cd tools/browser-smoke
+          export ENGINE_SERVER_URL=http://127.0.0.1:18766
+          if ! BROWSER_MODE=headless go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...
+      - name: Retain playable city screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playable-city
+          path: tools/browser-smoke/browser-playable.png
+          if-no-files-found: warn
       - name: Execute WebGPU preview in real Chromium
+        if: always() && !cancelled()
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$CHROME_BIN"
@@ -160,6 +216,174 @@ jobs:
             echo 'Headless capture failed; testing windowed Chromium on Xvfb'
             command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
             BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...
+      - name: Retain playable city screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playable-city
+          path: tools/browser-smoke/browser-playable.png
+          if-no-files-found: warn
+      - name: Execute WebGPU preview in real Chromium
+        if: always() && !cancelled()
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          PORT=18766 /tmp/life-browser > /tmp/life-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-browser.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18766/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
+          cd tools/browser-smoke
+          export ENGINE_SERVER_URL=http://127.0.0.1:18766
+          if ! BROWSER_MODE=headless go test -mod=readonly -v -count=1 -timeout=120s ./...; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...
+      - name: Retain playable city screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playable-city
+          path: tools/browser-smoke/browser-playable.png
+          if-no-files-found: warn
+      - name: Execute WebGPU preview in real Chromium
+        if: always() && !cancelled()
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          PORT=18766 /tmp/life-browser > /tmp/life-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-browser.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18766/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
+          cd tools/browser-smoke
+          export ENGINE_SERVER_URL=http://127.0.0.1:18766
+          if ! BROWSER_MODE=headless go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
+ ./...
           fi
       - name: Retain real browser screenshot
         if: always()
