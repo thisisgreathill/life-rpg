@@ -33,7 +33,6 @@ fn input_changes_view_without_invalid_camera_state() {
     let u = camera.uniform();
     assert!(u.iter().all(|v| v.is_finite()));
     assert!(u[4].abs() <= 30.0 && u[6].abs() <= 28.0);
-    let distance =
-        ((u[0] - u[4]).powi(2) + (u[1] - u[5]).powi(2) + (u[2] - u[6]).powi(2)).sqrt();
+    let distance = ((u[0] - u[4]).powi(2) + (u[1] - u[5]).powi(2) + (u[2] - u[6]).powi(2)).sqrt();
     assert!((distance - 8.0).abs() < 1e-4);
 }
