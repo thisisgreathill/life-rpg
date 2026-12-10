@@ -1,3 +1,6 @@
 life
 data/
 .env
+
+/engine/target/
+/internal/web/engine_assets/life_engine.wasm
