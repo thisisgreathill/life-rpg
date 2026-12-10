@@ -61,7 +61,13 @@ fn build_street_plan() -> Vec<Part> {
                     (ROADS[0] + HALF_LANEWAY, ROADS[1] - HALF_LANEWAY),
                     (ROADS[1] + HALF_LANEWAY, limit),
                 ] {
-                    add(Kind::Asphalt, c, (lo + hi) / 2.0, HALF_LANEWAY * 2.0, hi - lo);
+                    add(
+                        Kind::Asphalt,
+                        c,
+                        (lo + hi) / 2.0,
+                        HALF_LANEWAY * 2.0,
+                        hi - lo,
+                    );
                 }
             }
             for (lo, hi) in spans {
@@ -82,7 +88,13 @@ fn build_street_plan() -> Vec<Part> {
                         CURB,
                         length,
                     );
-                    add(Kind::Edge, c + side * (HALF_LANEWAY - 0.16), mid, 0.07, length);
+                    add(
+                        Kind::Edge,
+                        c + side * (HALF_LANEWAY - 0.16),
+                        mid,
+                        0.07,
+                        length,
+                    );
                 }
                 let mut t = lo + 2.0;
                 while t + 1.0 <= hi - 1.0 {
@@ -125,22 +137,21 @@ fn build_street_plan() -> Vec<Part> {
 }
 
 pub fn overlaps(a: &Rect, b: &Rect) -> bool {
-    (a.x - b.x).abs() < (a.w + b.w) / 2.0 - 1e-8
-        && (a.z - b.z).abs() < (a.d + b.d) / 2.0 - 1e-8
+    (a.x - b.x).abs() < (a.w + b.w) / 2.0 - 1e-8 && (a.z - b.z).abs() < (a.d + b.d) / 2.0 - 1e-8
 }
 
 pub fn contains_point(rect: &Rect, x: f64, z: f64) -> bool {
-    (x - rect.x).abs() <= rect.w / 2.0 + 1e-8
-        && (z - rect.z).abs() <= rect.d / 2.0 + 1e-8
+    (x - rect.x).abs() <= rect.w / 2.0 + 1e-8 && (z - rect.z).abs() <= rect.d / 2.0 + 1e-8
 }
 
 pub fn building_clear(rect: &Rect) -> bool {
     rect.w > 0.0
         && rect.d > 0.0
-        && [rect.x, rect.z, rect.w, rect.d].iter().all(|v| v.is_finite())
+        && [rect.x, rect.z, rect.w, rect.d]
+            .iter()
+            .all(|v| v.is_finite())
         && !street_plan().iter().any(|p| {
-            matches!(p.kind, Kind::Asphalt | Kind::Sidewalk | Kind::Curb)
-                && overlaps(rect, &p.rect)
+            matches!(p.kind, Kind::Asphalt | Kind::Sidewalk | Kind::Curb) && overlaps(rect, &p.rect)
         })
 }
 
