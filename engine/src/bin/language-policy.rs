@@ -4,7 +4,7 @@ fn forbidden(path: &str) -> bool {
     let path = path.to_ascii_lowercase();
     [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"]
         .iter()
-        .any(|ext| path.ends_with(ext))
+        .any(|ext| path.ends_with(*ext))
 }
 
 fn main() -> ExitCode {
