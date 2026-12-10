@@ -75,6 +75,10 @@ impl Scene {
     }
 
     pub fn city(buildings: &[Building]) -> Option<Self> {
+        Self::city_with_import(buildings, None)
+    }
+
+    pub fn city_with_import(buildings: &[Building], imported: Option<usize>) -> Option<Self> {
         if buildings.len() > 128 {
             return None;
         }
@@ -92,11 +96,20 @@ impl Scene {
             let r = part.rect;
             scene.cuboid([r.x, y, r.z, r.w, height, r.d], rgb, [0.0; 2], 0);
         }
-        for b in buildings {
+        for (index, b) in buildings.iter().enumerate() {
             if !b.x.is_finite() || !b.z.is_finite() || b.quarter_turns > 3 {
                 return None;
             }
             for p in architecture::plan(b.family, b.height, b.floors)? {
+                if imported == Some(index)
+                    && !matches!(
+                        p.tag,
+                        "foundation" | "rear" | "side" | "slab" | "roof" | "side-window"
+                            | "side-sill" | "parapet" | "ac" | "vent"
+                    )
+                {
+                    continue;
+                }
                 scene.cuboid(
                     p.geometry,
                     architecture::palette(b.family, p.material)?,
