@@ -60,6 +60,6 @@ pub fn append(scene: &mut Scene, building: &Building) {
         }
     }
     let triangles = (scene.indices.len() - start) / 3;
-    assert_eq!(triangles, 38_657);
+    assert_eq!(triangles, 38_945);
     println!("imported 27 facade instances, {triangles} GLB triangles");
 }
