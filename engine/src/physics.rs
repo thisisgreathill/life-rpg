@@ -92,13 +92,9 @@ pub fn slide(p: &mut Point, dx: f64, dz: f64, free: impl Fn(f64, f64) -> bool) -
 }
 
 pub fn car_free(x: f64, z: f64, heading: f64, free: impl Fn(f64, f64, f64) -> bool) -> bool {
-    [-1.2, 0.0, 1.2].iter().all(|offset| {
-        free(
-            x + heading.sin() * offset,
-            z + heading.cos() * offset,
-            0.92,
-        )
-    })
+    [-1.2, 0.0, 1.2]
+        .iter()
+        .all(|offset| free(x + heading.sin() * offset, z + heading.cos() * offset, 0.92))
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -139,9 +135,8 @@ pub fn car_step(
     free: impl Fn(f64, f64, f64) -> bool,
 ) -> CarResult {
     let prev = v.speed;
-    let opposite = input.throttle != 0.0
-        && sign(v.speed) != sign(input.throttle)
-        && v.speed.abs() > 0.25;
+    let opposite =
+        input.throttle != 0.0 && sign(v.speed) != sign(input.throttle) && v.speed.abs() > 0.25;
     let acceleration = if opposite {
         -sign(v.speed) * 7.5
     } else if input.throttle > 0.0 {
