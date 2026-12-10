@@ -7,10 +7,9 @@ const HEIGHT: u32 = 384;
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
 fn load_city() -> Scene {
-    let layout: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../internal/web/city/hero-block.json"
-    ))
-    .expect("layout JSON");
+    let layout: serde_json::Value =
+        serde_json::from_str(include_str!("../../../internal/web/city/hero-block.json"))
+            .expect("layout JSON");
     let buildings: Vec<_> = layout["placements"]
         .as_array()
         .expect("placements")
