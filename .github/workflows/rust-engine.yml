@@ -99,3 +99,38 @@ jobs:
             tools/render-smoke/city-preview.png
             tools/render-smoke/facade-preview.png
           if-no-files-found: error
+
+  rust-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Compile Rust browser renderer
+        working-directory: tools/render-smoke
+        run: |
+          rustup target add wasm32-unknown-unknown --toolchain 1.85.1
+          cargo build --locked --release --lib --target wasm32-unknown-unknown
+      - name: Generate browser bindings
+        working-directory: tools/render-smoke
+        run: |
+          cargo +stable install wasm-bindgen-cli --version 0.2.130 --locked
+          wasm-bindgen --target web --no-typescript --out-name renderer \
+            --out-dir ../../internal/web/engine_assets \
+            target/wasm32-unknown-unknown/release/life_render_smoke.wasm
+          test ! -d ../../internal/web/engine_assets/snippets
+          wc -c ../../internal/web/engine_assets/renderer.js ../../internal/web/engine_assets/renderer_bg.wasm
+      - name: Verify generated browser asset delivery
+        env:
+          REQUIRE_RUST_PREVIEW: '1'
+        run: |
+          go test -count=1 ./...
+          go build -o /tmp/life-browser ./cmd/life
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error
