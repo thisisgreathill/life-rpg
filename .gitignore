@@ -4,3 +4,5 @@ data/
 
 /engine/target/
 /internal/web/engine_assets/life_engine.wasm
+
+/tools/asset-inspect/target/
