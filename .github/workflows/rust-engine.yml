@@ -55,3 +55,19 @@ jobs:
         run: go test -count=1 ./...
       - name: Go server build
         run: go build -o /tmp/life ./cmd/life
+      - name: Execute served WASM in Go integration harness
+        env:
+          GOSUMDB: sum.golang.org
+          GOPROXY: https://proxy.golang.org
+        run: |
+          PORT=18765 /tmp/life > /tmp/life-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-smoke.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18765/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18765/healthz > /dev/null
+          cd tools/wasm-smoke
+          go mod download
+          ENGINE_SERVER_URL=http://127.0.0.1:18765 go test -mod=mod -v -count=1 -timeout=60s ./...
