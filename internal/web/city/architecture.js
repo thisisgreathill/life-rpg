@@ -38,7 +38,8 @@ function streetPlan(){
   const add=(tag,c,t,w,d)=>vertical?put(tag,c,t,w,d):put(tag,t,c,d,w);
   const spans=[[-limit,-9-outer],[-9+outer,9-outer],[9+outer,limit]];
   for(const c of roads){
-   add("asphalt",c,0,half*2,limit*2);
+   if(vertical)add("asphalt",c,0,half*2,limit*2);
+   else for(const [lo,hi] of [[-limit,-9-half],[-9+half,9-half],[9+half,limit]])add("asphalt",c,(lo+hi)/2,half*2,hi-lo);
    for(const [lo,hi] of spans){
     for(const s of [-1,1]){
      add("sidewalk",c+s*(half+sidewalk/2),(lo+hi)/2,sidewalk,hi-lo);
