@@ -23,7 +23,12 @@ pub fn inspect(bytes: &[u8]) -> Result<Report, String> {
         }
     }
     for view in gltf.views() {
-        if view.offset().checked_add(view.length()).ok_or("view overflow")? > blob.len() {
+        if view
+            .offset()
+            .checked_add(view.length())
+            .ok_or("view overflow")?
+            > blob.len()
+        {
             return Err("buffer view outside BIN".into());
         }
     }
@@ -41,7 +46,13 @@ pub fn inspect(bytes: &[u8]) -> Result<Report, String> {
         if let Some(name) = node.name() {
             report.names.insert(name.to_owned());
         }
-        if node.transform().matrix().iter().flatten().any(|v| !v.is_finite()) {
+        if node
+            .transform()
+            .matrix()
+            .iter()
+            .flatten()
+            .any(|v| !v.is_finite())
+        {
             return Err("invalid node transform".into());
         }
     }
@@ -51,7 +62,11 @@ pub fn inspect(bytes: &[u8]) -> Result<Report, String> {
                 return Err("non-triangle primitive".into());
             }
             let reader = primitive.reader(|b| {
-                if matches!(b.source(), buffer::Source::Bin) { Some(blob) } else { None }
+                if matches!(b.source(), buffer::Source::Bin) {
+                    Some(blob)
+                } else {
+                    None
+                }
             });
             let positions = reader.read_positions().ok_or("missing positions")?;
             let count = positions.len();
@@ -107,8 +122,10 @@ pub fn inspect(bytes: &[u8]) -> Result<Report, String> {
     }
     for mat in gltf.materials() {
         let pbr = mat.pbr_metallic_roughness();
-        if pbr.base_color_texture().is_some() || pbr.metallic_roughness_texture().is_some()
-            || mat.normal_texture().is_some() || mat.occlusion_texture().is_some()
+        if pbr.base_color_texture().is_some()
+            || pbr.metallic_roughness_texture().is_some()
+            || mat.normal_texture().is_some()
+            || mat.occlusion_texture().is_some()
         {
             report.textured_materials += 1;
         }
