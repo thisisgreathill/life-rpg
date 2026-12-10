@@ -104,8 +104,16 @@ impl Scene {
                 if imported == Some(index)
                     && !matches!(
                         p.tag,
-                        "foundation" | "rear" | "side" | "slab" | "roof" | "side-window"
-                            | "side-sill" | "parapet" | "ac" | "vent"
+                        "foundation"
+                            | "rear"
+                            | "side"
+                            | "slab"
+                            | "roof"
+                            | "side-window"
+                            | "side-sill"
+                            | "parapet"
+                            | "ac"
+                            | "vent"
                     )
                 {
                     continue;
