@@ -612,6 +612,7 @@ dependencies = [
  "gltf",
  "image",
  "life-engine",
+ "naga",
  "pollster",
  "serde_json",
  "wgpu",
