@@ -70,7 +70,11 @@ async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
         .iter()
         .zip(&materials.attributes)
         .flat_map(|(v, m)| {
-            v.position.into_iter().chain(v.normal).chain(v.color).chain(*m)
+            v.position
+                .into_iter()
+                .chain(v.normal)
+                .chain(v.color)
+                .chain(*m)
         })
         .flat_map(f32::to_le_bytes)
         .collect();
