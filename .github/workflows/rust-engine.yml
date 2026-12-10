@@ -93,5 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rust-city-preview
-          path: tools/render-smoke/city-preview.ppm
+          path: |
+            tools/render-smoke/city-preview.ppm
+            tools/render-smoke/city-preview.png
           if-no-files-found: error
