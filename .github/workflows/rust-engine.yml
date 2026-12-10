@@ -49,9 +49,13 @@ jobs:
           cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/engine_assets/life_engine.wasm
           wc -c internal/web/engine_assets/life_engine.wasm
           sha256sum internal/web/engine_assets/life_engine.wasm
+      - name: Generate Rust city dressing
+        working-directory: engine
+        run: cargo run --locked --release --bin city-dressing -- ../internal/web/engine_assets/ocean-drive.glb
       - name: Go regression with embedded WASM
         env:
           REQUIRE_ENGINE_WASM: '1'
+          REQUIRE_RUST_DRESSING: '1'
         run: go test -count=1 ./...
       - name: Go server build
         run: go build -o /tmp/life ./cmd/life
@@ -127,9 +131,13 @@ jobs:
             target/wasm32-unknown-unknown/release/life_render_smoke.wasm
           test ! -d ../../internal/web/engine_assets/snippets
           wc -c ../../internal/web/engine_assets/renderer.js ../../internal/web/engine_assets/renderer_bg.wasm
+      - name: Generate Rust city dressing
+        working-directory: engine
+        run: cargo run --locked --release --bin city-dressing -- ../internal/web/engine_assets/ocean-drive.glb
       - name: Verify generated browser asset delivery
         env:
           REQUIRE_RUST_PREVIEW: '1'
+          REQUIRE_RUST_DRESSING: '1'
         run: |
           go test -count=1 ./...
           go build -o /tmp/life-browser ./cmd/life

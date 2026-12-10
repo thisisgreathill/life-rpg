@@ -21,3 +21,5 @@ data/
 /tools/browser-smoke/browser-page.png
 
 /tools/browser-smoke/browser-*.png
+
+/internal/web/engine_assets/ocean-drive.glb

@@ -12,6 +12,7 @@ rustup toolchain install stable --profile minimal
 (
   cd engine
   cargo +1.85.1 build --locked --release --lib --target wasm32-unknown-unknown
+  cargo +1.85.1 run --locked --release --bin city-dressing -- ../internal/web/engine_assets/ocean-drive.glb
 )
 cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/engine_assets/
 (
@@ -28,5 +29,5 @@ cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/en
     target/wasm32-unknown-unknown/release/life_render_smoke.wasm
   test ! -d ../../internal/web/engine_assets/snippets
 )
-REQUIRE_ENGINE_WASM=1 REQUIRE_RUST_PREVIEW=1 go test -count=1 ./...
+REQUIRE_ENGINE_WASM=1 REQUIRE_RUST_PREVIEW=1 REQUIRE_RUST_DRESSING=1 go test -count=1 ./...
 go build -o life ./cmd/life

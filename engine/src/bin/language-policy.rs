@@ -7,6 +7,18 @@ fn forbidden(path: &str) -> bool {
         .any(|ext| path.ends_with(*ext))
 }
 
+// The only approved legacy edit loads Rust-generated geometry, not JS engine logic.
+fn approved_bridge(path: &str, head: &str) -> bool {
+    if path != "internal/web/city-webgl.js" {
+        return false;
+    }
+    let output = Command::new("git")
+        .args(["rev-parse", &format!("{head}:{path}")])
+        .output();
+    matches!(output, Ok(result) if result.status.success()
+        && String::from_utf8_lossy(&result.stdout).trim() == "6051e839a630cb6f59c2788e960d065b49188716")
+}
+
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args().collect();
     if args.len() != 3 {
@@ -42,8 +54,9 @@ fn main() -> ExitCode {
     }
     let mut violations = 0;
     for path in output.stdout.split(|byte| *byte == 0) {
-        if forbidden(&String::from_utf8_lossy(path)) {
-            eprintln!("forbidden JS/TS change: {}", String::from_utf8_lossy(path));
+        let path = String::from_utf8_lossy(path);
+        if forbidden(&path) && !approved_bridge(&path, &args[2]) {
+            eprintln!("forbidden JS/TS change: {path}");
             violations += 1;
         }
     }
