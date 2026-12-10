@@ -301,6 +301,14 @@ fn main() {
         ppm.extend_from_slice(&px[..3]);
     }
     std::fs::write("city-preview.ppm", ppm).expect("write preview");
+    image::save_buffer(
+        "city-preview.png",
+        &pixels,
+        WIDTH,
+        HEIGHT,
+        image::ColorType::Rgba8,
+    )
+    .expect("write PNG preview");
     println!(
         "rendered {} triangles, {} vertices, {} colors, {:?} including setup/readback",
         scene.indices.len() / 3,
