@@ -297,7 +297,7 @@ async fn draw(scene: &Scene, materials: &import::Materials, camera: [f32; 8]) ->
 }
 
 fn main() {
-    let (scene, materials) = load_city();
+    let (scene, mut materials) = load_city();
     let start = std::time::Instant::now();
     let pixels = pollster::block_on(draw(
         &scene,
@@ -343,6 +343,23 @@ fn main() {
     )
     .expect("write facade preview");
     println!("facade view: {} distinct RGB colors", closeup_colors.len());
+    // Compare the same camera with white textures. A color-count check alone
+    // could pass even if the real facade is occluded or its UVs are broken.
+    for layer in &mut materials.layers {
+        layer.fill(255);
+    }
+    let untextured = pollster::block_on(draw(
+        &scene,
+        &materials,
+        [-19.5, 4.4, 5.8, 1.55, -19.5, 4.4, 14.5, 0.0],
+    ));
+    let changed = closeup
+        .chunks_exact(4)
+        .zip(untextured.chunks_exact(4))
+        .filter(|(a, b)| (0..3).any(|i| a[i].abs_diff(b[i]) > 3))
+        .count();
+    println!("texture contribution: {changed} pixels changed");
+    assert!(changed > 100, "real base-color texture not visible");
     println!(
         "rendered {} triangles, {} vertices, {} colors, {:?} including setup/readback",
         scene.indices.len() / 3,
