@@ -2,6 +2,8 @@
 Status: READY FOR IMPLEMENTATION. No runtime change is implied by this document.
 Goal: one convincing, playable coastal street at pedestrian eye level, not a larger low-detail city. Original art direction; no GTA assets or branding.
 
+> **Mandatory migration gate:** [AGENTS.md](../../AGENTS.md) supersedes the historical JavaScript implementation choices below. Freeze new handwritten JS/TS. Port engine, rendering, layout and tooling to Rust/WASM; use Go for server code. Existing JS is compatibility-only until verified replacement. Resume visual feature work only after migration parity.
+
 ## Rules
 - Preserve Go backend, existing save keys, quest/economy modules, free Render plan and Canvas fallback. No DB, paid assets, new hosting or deployment without tests.
 - Reuse GLTFLoader/Three.js 0.170.0 initially. Do not generate another collection of identical boxes. Sculta is optional offline authoring for small original parts, not a runtime dependency.
