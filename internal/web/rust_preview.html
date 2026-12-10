@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life RPG — Rust renderer preview</title>
+<style>
+body{margin:0;background:#171b20;color:#e8ecef;font:16px system-ui,sans-serif}
+main{max-width:1000px;margin:32px auto;padding:0 16px}
+canvas{display:block;width:100%;height:auto;background:#252d35}
+a{color:#a9d4ff} #status{margin:16px 0}
+</style>
+</head>
+<body><main>
+<h1>Life RPG — Rust renderer preview</h1>
+<p id="status" data-state="loading">Loading Rust WebGPU…</p>
+<canvas id="city" width="960" height="576" aria-label="Rust city scene"></canvas>
+<p>Experimental static frame. The existing playable city is unchanged.</p>
+<a href="/">Return to Life RPG</a>
+<script type="module">
+import init from "/static/city/rust-preview/renderer.js";
+init().catch(error => { const status = document.getElementById("status"); status.textContent = String(error); status.dataset.state = "error"; });
+</script>
+</main></body></html>

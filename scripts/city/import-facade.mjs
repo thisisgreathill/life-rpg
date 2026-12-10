@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {SOURCE,subset} from "./curate-facade.mjs";
+const sha=b=>createHash("sha256").update(b).digest("hex");
+const source=process.argv[2];if(!source)throw Error("Usage: node scripts/city/import-facade.mjs /path/to/source.glb");
+const bytes=await readFile(source);if(sha(bytes)!==SOURCE.sha256)throw Error("Source hash mismatch");
+const {glb,meta,images}=subset(bytes),hash=sha(glb);
+if(hash!=="c005a75d163662fdc6a7107b0c6778b91a2c9fda17428bfb039f9a19f3fcd9ab")throw Error("Unexpected curated hash "+hash);
+const root=new URL("../../internal/web/city/assets/",import.meta.url);await mkdir(root,{recursive:true});
+await writeFile(new URL("urban-facade-"+hash.slice(0,12)+".glb",root),glb);
+console.log(JSON.stringify({bytes:glb.length,sha256:hash,images,modules:meta},null,2));

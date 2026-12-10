@@ -1,0 +1,199 @@
+name: Rust engine migration
+on:
+  pull_request:
+  push:
+    branches: ['city/v016-a-hero-block']
+
+permissions:
+  contents: read
+
+jobs:
+  rust-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Rust toolchain
+        working-directory: engine
+        run: rustup show
+      - name: Check language policy
+        working-directory: engine
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$HEAD_BRANCH" = "city/v016-a-hero-block" ]; then
+            # Freeze the pre-migration prototype at its last policy adoption commit.
+            BASE=13ae2ac2532743e8e73f5e289d9e1c63368069a9
+          else
+            BASE=$(git merge-base "${PR_BASE:-$BEFORE}" HEAD)
+          fi
+          cargo run --locked --bin language-policy -- "$BASE" HEAD
+      - name: Format
+        working-directory: engine
+        run: cargo fmt --check
+      - name: Lint
+        working-directory: engine
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Native parity
+        working-directory: engine
+        run: cargo test --locked
+      - name: WASM compile
+        working-directory: engine
+        run: cargo build --locked --release --lib --target wasm32-unknown-unknown
+      - name: Embed actual Rust WASM build
+        run: |
+          cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/engine_assets/life_engine.wasm
+          wc -c internal/web/engine_assets/life_engine.wasm
+          sha256sum internal/web/engine_assets/life_engine.wasm
+      - name: Generate Rust city dressing
+        working-directory: engine
+        run: cargo run --locked --release --bin city-dressing -- ../internal/web/engine_assets/ocean-drive.glb
+      - name: Go regression with embedded WASM
+        env:
+          REQUIRE_ENGINE_WASM: '1'
+          REQUIRE_RUST_DRESSING: '1'
+        run: go test -count=1 ./...
+      - name: Go server build
+        run: go build -o /tmp/life ./cmd/life
+      - name: Execute served WASM in Go integration harness
+        env:
+          GOSUMDB: sum.golang.org
+          GOPROXY: https://proxy.golang.org
+        run: |
+          PORT=18765 /tmp/life > /tmp/life-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-smoke.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18765/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18765/healthz > /dev/null
+          cd tools/wasm-smoke
+          go mod download
+          ENGINE_SERVER_URL=http://127.0.0.1:18765 go test -mod=mod -v -count=1 -timeout=60s ./...
+      - name: Validate real GLB scene data using Rust
+        working-directory: tools/asset-inspect
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked -- --nocapture
+      - name: Install software Vulkan renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: Render actual city geometry with Rust wgpu
+        working-directory: tools/render-smoke
+        env:
+          XDG_RUNTIME_DIR: /tmp
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked --release --bin life-render-smoke
+          cargo run --locked --release
+      - name: Store Rust-rendered preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-city-preview
+          path: |
+            tools/render-smoke/city-preview.ppm
+            tools/render-smoke/city-preview.png
+            tools/render-smoke/facade-preview.png
+          if-no-files-found: error
+
+  rust-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Compile Rust browser renderer
+        working-directory: tools/render-smoke
+        run: |
+          rustup target add wasm32-unknown-unknown --toolchain 1.85.1
+          cargo fetch --locked --target wasm32-unknown-unknown
+          rustc --edition=2021 --test patch_webgpu.rs -o /tmp/webgpu-patch-test
+          /tmp/webgpu-patch-test
+          rustc --edition=2021 patch_webgpu.rs -o /tmp/webgpu-patch
+          sources=( "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/wgpu-0.19.4/src/backend/webgpu.rs )
+          test "${#sources[@]}" = 1
+          /tmp/webgpu-patch "${sources[0]}"
+          cargo build --locked --release --lib --target wasm32-unknown-unknown
+      - name: Generate browser bindings
+        working-directory: tools/render-smoke
+        run: |
+          cargo +stable install wasm-bindgen-cli --version 0.2.130 --locked
+          wasm-bindgen --target web --no-typescript --out-name renderer \
+            --out-dir ../../internal/web/engine_assets \
+            target/wasm32-unknown-unknown/release/life_render_smoke.wasm
+          test ! -d ../../internal/web/engine_assets/snippets
+          wc -c ../../internal/web/engine_assets/renderer.js ../../internal/web/engine_assets/renderer_bg.wasm
+      - name: Generate Rust city dressing
+        working-directory: engine
+        run: cargo run --locked --release --bin city-dressing -- ../internal/web/engine_assets/ocean-drive.glb
+      - name: Verify generated browser asset delivery
+        env:
+          REQUIRE_RUST_PREVIEW: '1'
+          REQUIRE_RUST_DRESSING: '1'
+        run: |
+          go test -count=1 ./...
+          go build -o /tmp/life-browser ./cmd/life
+      - name: Verify visible Rust dressing in the playable city
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          PORT=18767 /tmp/life-browser > /tmp/life-playable.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-playable.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18767/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          cd tools/browser-smoke
+          ENGINE_SERVER_URL=http://127.0.0.1:18767 go test -mod=readonly -v -count=1 -timeout=120s -run '^TestPlayableRustDressing$' ./...
+      - name: Retain playable city screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playable-city
+          path: tools/browser-smoke/browser-playable.png
+          if-no-files-found: warn
+      - name: Execute WebGPU preview in real Chromium
+        if: always() && !cancelled()
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          PORT=18766 /tmp/life-browser > /tmp/life-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-browser.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18766/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
+          cd tools/browser-smoke
+          export ENGINE_SERVER_URL=http://127.0.0.1:18766
+          if ! BROWSER_MODE=headless go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview$' ./...; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s -run '^TestRustWebGPUPreview$' ./...
+          fi
+      - name: Retain real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: |
+            tools/browser-smoke/browser-*.png
+          if-no-files-found: error
+      - name: Retain generated renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-renderer
+          path: |
+            internal/web/engine_assets/renderer.js
+            internal/web/engine_assets/renderer_bg.wasm
+          if-no-files-found: error

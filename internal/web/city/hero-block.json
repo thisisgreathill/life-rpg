@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "units": "m",
+  "up": "Y",
+  "status": "authored-preview",
+  "bounds": [
+    -34,
+    34,
+    -32,
+    32
+  ],
+  "placements": [
+    {
+      "id": "properties",
+      "family": "coastal",
+      "name": "Casa Marina",
+      "x": -19.5,
+      "z": 19.5,
+      "w": 10,
+      "d": 10,
+      "h": 9,
+      "entry": {
+        "x": -19.5,
+        "z": 13.7
+      },
+      "floors": 3
+    },
+    {
+      "id": "mall",
+      "family": "modern",
+      "name": "Palmora",
+      "x": 0,
+      "z": 19.5,
+      "w": 10,
+      "d": 10,
+      "h": 6.5,
+      "entry": {
+        "x": 0,
+        "z": 13.7
+      },
+      "floors": 2
+    },
+    {
+      "id": "people",
+      "family": "deco",
+      "name": "Hotel Valera",
+      "x": 19.5,
+      "z": 19.5,
+      "w": 10,
+      "d": 10,
+      "h": 9.5,
+      "entry": {
+        "x": 19.5,
+        "z": 13.7
+      },
+      "floors": 3
+    },
+    {
+      "id": "development",
+      "family": "deco",
+      "name": "Nova Academy",
+      "x": -19.5,
+      "z": -19.5,
+      "w": 10,
+      "d": 10,
+      "h": 9,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": -19.5,
+        "z": -13.7
+      }
+    },
+    {
+      "id": "jobs",
+      "family": "modern",
+      "name": "Career Center",
+      "x": 0,
+      "z": -19.5,
+      "w": 10,
+      "d": 10,
+      "h": 11.8,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": 0,
+        "z": -13.7
+      }
+    },
+    {
+      "id": "exchange",
+      "family": "modern",
+      "name": "Nova Exchange",
+      "x": 19.5,
+      "z": -19.5,
+      "w": 10,
+      "d": 10,
+      "h": 12,
+      "floors": 3,
+      "facing": "south",
+      "entry": {
+        "x": 19.5,
+        "z": -13.7
+      }
+    },
+    {
+      "id": "gym",
+      "family": "coastal",
+      "name": "Wellness",
+      "x": -19.5,
+      "z": 0,
+      "w": 10,
+      "d": 10,
+      "h": 6.5,
+      "floors": 2,
+      "facing": "east",
+      "entry": {
+        "x": -13.7,
+        "z": 0
+      }
+    },
+    {
+      "id": "companies",
+      "family": "deco",
+      "name": "Enterprise",
+      "x": 19.5,
+      "z": 0,
+      "w": 10,
+      "d": 10,
+      "h": 11.5,
+      "floors": 3,
+      "facing": "west",
+      "entry": {
+        "x": 13.7,
+        "z": 0
+      }
+    }
+  ]
+}

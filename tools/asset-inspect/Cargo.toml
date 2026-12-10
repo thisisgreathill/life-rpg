@@ -1,0 +1,9 @@
+[package]
+name = "life-asset-inspect"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+gltf = { version = "=1.4.1", default-features = false, features = ["names", "utils"] }
