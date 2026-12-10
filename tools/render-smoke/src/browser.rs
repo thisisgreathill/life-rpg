@@ -118,11 +118,13 @@ async fn run() -> Result<(), JsValue> {
     let status = document
         .get_element_by_id("status")
         .ok_or_else(|| error("status unavailable"))?;
-    let colors = crate::browser_readback::sample(&device, &queue, &prepared, &depth_view, &config)
-        .await?;
+    let colors =
+        crate::browser_readback::sample(&device, &queue, &prepared, &depth_view, &config).await?;
     status.set_attribute("data-gpu-colors", &colors.to_string())?;
     if colors < 40 {
-        return Err(error(&format!("offscreen GPU output is blank: {colors} colors")));
+        return Err(error(&format!(
+            "offscreen GPU output is blank: {colors} colors"
+        )));
     }
     // Validate an actual draw submission before reporting ready.
     device.push_error_scope(wgpu::ErrorFilter::Validation);

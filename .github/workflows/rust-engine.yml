@@ -147,15 +147,19 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
           cd tools/browser-smoke
-          ENGINE_SERVER_URL=http://127.0.0.1:18766 go test -mod=readonly -v -count=1 -timeout=120s ./...
+          export ENGINE_SERVER_URL=http://127.0.0.1:18766
+          if ! BROWSER_MODE=headless go test -mod=readonly -v -count=1 -timeout=120s ./...; then
+            echo 'Headless capture failed; testing windowed Chromium on Xvfb'
+            command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb xauth)
+            BROWSER_MODE=headed xvfb-run -a -s '-screen 0 1280x900x24' go test -mod=readonly -v -count=1 -timeout=120s ./...
+          fi
       - name: Retain real browser screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: rust-browser-preview
           path: |
-            tools/browser-smoke/browser-preview.png
-            tools/browser-smoke/browser-page.png
+            tools/browser-smoke/browser-*.png
           if-no-files-found: error
       - name: Retain generated renderer
         uses: actions/upload-artifact@v4
