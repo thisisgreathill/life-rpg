@@ -48,7 +48,7 @@ fn load_city() -> (Scene, import::Materials) {
     (scene, materials)
 }
 
-async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
+async fn draw(scene: &Scene, materials: &import::Materials, camera: [f32; 8]) -> Vec<u8> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends: wgpu::Backends::VULKAN,
         ..Default::default()
@@ -175,6 +175,12 @@ async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
         multisample: Default::default(),
         multiview: None,
     });
+    let camera_bytes: Vec<u8> = camera.into_iter().flat_map(f32::to_le_bytes).collect();
+    let camera_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("camera"),
+        contents: &camera_bytes,
+        usage: wgpu::BufferUsages::UNIFORM,
+    });
     let material_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("base color resources"),
         layout: &pipeline.get_bind_group_layout(0),
@@ -186,6 +192,10 @@ async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
             wgpu::BindGroupEntry {
                 binding: 1,
                 resource: wgpu::BindingResource::Sampler(&sampler),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: camera_buffer.as_entire_binding(),
             },
         ],
     });
@@ -289,7 +299,11 @@ async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
 fn main() {
     let (scene, materials) = load_city();
     let start = std::time::Instant::now();
-    let pixels = pollster::block_on(draw(&scene, &materials));
+    let pixels = pollster::block_on(draw(
+        &scene,
+        &materials,
+        [34.0, 26.0, -48.0, 2.0, 0.0, 2.0, 0.0, 0.0],
+    ));
     let elapsed = start.elapsed();
     let mut colors = std::collections::BTreeSet::new();
     for px in pixels.chunks_exact(4) {
@@ -309,6 +323,26 @@ fn main() {
         image::ColorType::Rgba8,
     )
     .expect("write PNG preview");
+    let closeup = pollster::block_on(draw(
+        &scene,
+        &materials,
+        [-19.5, 4.4, 5.8, 1.55, -19.5, 4.4, 14.5, 0.0],
+    ));
+    assert_ne!(pixels, closeup, "camera views must differ");
+    let closeup_colors: std::collections::BTreeSet<_> = closeup
+        .chunks_exact(4)
+        .map(|px| [px[0], px[1], px[2]])
+        .collect();
+    assert!(closeup_colors.len() > 12, "blank facade preview");
+    image::save_buffer(
+        "facade-preview.png",
+        &closeup,
+        WIDTH,
+        HEIGHT,
+        image::ColorType::Rgba8,
+    )
+    .expect("write facade preview");
+    println!("facade view: {} distinct RGB colors", closeup_colors.len());
     println!(
         "rendered {} triangles, {} vertices, {} colors, {:?} including setup/readback",
         scene.indices.len() / 3,
