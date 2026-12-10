@@ -9,18 +9,12 @@ pub struct Materials {
     pub layers: Vec<Vec<u8>>,
 }
 
-pub fn append(scene: &mut Scene, building: &Building) -> Materials {
+pub fn append_bytes(scene: &mut Scene, building: &Building, bytes: &[u8]) -> Materials {
     assert_eq!(
         building.quarter_turns, 0,
         "curated north-facing facade only"
     );
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../internal/web/city/assets/urban-facade-c005a75d1636");
-    let mut bytes = Vec::new();
-    for i in 0..8 {
-        bytes.extend(std::fs::read(dir.join(format!("{i:03}.part"))).expect("asset chunk"));
-    }
-    let asset = gltf::Gltf::from_slice(&bytes).expect("curated GLB");
+    let asset = gltf::Gltf::from_slice(bytes).expect("curated GLB");
     let blob = asset.blob.as_deref().expect("embedded buffer");
     let mut materials = Materials {
         attributes: vec![[0.0, 0.0, 0.0, 0.8, 0.0]; scene.vertices.len()],

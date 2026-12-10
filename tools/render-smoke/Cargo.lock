@@ -611,10 +611,14 @@ version = "0.1.0"
 dependencies = [
  "gltf",
  "image",
+ "js-sys",
  "life-engine",
  "naga",
  "pollster",
  "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
  "wgpu",
 ]
 
