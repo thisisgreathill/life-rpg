@@ -49,7 +49,7 @@ fn rotate([x, y, z]: [f32; 3], quarter_turns: u32) -> [f32; 3] {
 impl Scene {
     // Each face has independent vertices for sharp normals; triangles wind outward.
     #[rustfmt::skip]
-    fn cuboid(&mut self, geometry: [f64; 6], rgb: u32, offset: [f32; 2], rotation: u32) {
+    pub(crate) fn cuboid(&mut self, geometry: [f64; 6], rgb: u32, offset: [f32; 2], rotation: u32) {
         let [x, y, z, w, h, d] = geometry.map(|v| v as f32);
         let (a, b, c, e, f, g) = (x-w/2.0, x+w/2.0, y, y+h, z-d/2.0, z+d/2.0);
         let faces = [
