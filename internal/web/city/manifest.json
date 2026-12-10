@@ -1,5 +1,94 @@
 {
   "version": 1,
-  "assets": [],
-  "status": "no_verified_imported_assets"
+  "status": "imported_browser_unverified",
+  "assets": [
+    {
+      "id": "urban_facade",
+      "url": "/static/city/assets/urban-facade-c005a75d1636.glb",
+      "sha256": "c005a75d163662fdc6a7107b0c6778b91a2c9fda17428bfb039f9a19f3fcd9ab",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "mirror": "https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/77343cac874f06b73d16ad0063339df7c9ca254c/packs/polyhaven-urban-street/models/modular_urban_apartments_facade/modular_urban_apartments_facade.glb",
+      "sourceBlob": "4b982ee853309b17e5f362b968ef2aa38ff6347d",
+      "sourceSha256": "242f3d6462c85f2179642fb244e71e3ba6ff2b7d9b80f923b2f12b8e966f20fb",
+      "bytes": 6317872,
+      "triangles": 8337,
+      "modules": [
+        {
+          "name": "wall_window_centered_large_01",
+          "triangles": 2944,
+          "bounds": [
+            -3.000000476837158,
+            0,
+            0,
+            0,
+            3.000000476837158,
+            0
+          ]
+        },
+        {
+          "name": "window_centered_large_01",
+          "triangles": 1408,
+          "bounds": [
+            -2.560009479522705,
+            -3.427267074584961e-7,
+            -0.24000000953674316,
+            -0.4399905204772949,
+            2.299999475479126,
+            0.1500074714422226
+          ]
+        },
+        {
+          "name": "wall_door_centered_large_01",
+          "triangles": 2256,
+          "bounds": [
+            -2.99999737739563,
+            0,
+            4.371138828673793e-8,
+            8.344651405423065e-7,
+            3.000000476837158,
+            4.3711395392165286e-8
+          ]
+        },
+        {
+          "name": "door_centered_large_01",
+          "triangles": 1711,
+          "bounds": [
+            -2.5400009155273438,
+            0,
+            -0.24000000953674316,
+            -0.4599951505661011,
+            2.809999704360962,
+            0.20000004768371582
+          ]
+        },
+        {
+          "name": "cornice_standard_standard_01",
+          "triangles": 18,
+          "bounds": [
+            -3,
+            -4.76837158203125e-7,
+            0,
+            0,
+            0.19999949634075165,
+            0.03999999910593033
+          ]
+        }
+      ],
+      "images": 9,
+      "storage": {
+        "parts": [
+          "city/assets/urban-facade-c005a75d1636/000.part",
+          "city/assets/urban-facade-c005a75d1636/001.part",
+          "city/assets/urban-facade-c005a75d1636/002.part",
+          "city/assets/urban-facade-c005a75d1636/003.part",
+          "city/assets/urban-facade-c005a75d1636/004.part",
+          "city/assets/urban-facade-c005a75d1636/005.part",
+          "city/assets/urban-facade-c005a75d1636/006.part",
+          "city/assets/urban-facade-c005a75d1636/007.part"
+        ]
+      },
+      "status": "imported_unreviewed"
+    }
+  ]
 }
