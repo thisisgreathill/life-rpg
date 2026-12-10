@@ -52,15 +52,17 @@ func TestRustWebGPUPreview(t *testing.T) {
 		chromedp.WaitVisible("#status[data-state=ready], #status[data-state=error]", chromedp.ByQuery),
 		chromedp.AttributeValue("#status", "data-state", &state, nil, chromedp.ByQuery),
 		chromedp.Text("#status", &status, chromedp.ByQuery),
-		chromedp.AttributeValue("#status", "data-gpu-colors", &gpuColors, nil, chromedp.ByQuery),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("Rust GPU offscreen sampled colors: %s; status: %s", gpuColors, status)
 	if state != "ready" {
 		t.Fatalf("renderer not ready: %s (%s)", state, status)
 	}
+	if err := chromedp.Run(ctx, chromedp.AttributeValue("#status", "data-gpu-colors", &gpuColors, nil, chromedp.ByQuery)); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Rust GPU offscreen sampled colors: %s; status: %s", gpuColors, status)
 	count, err := strconv.Atoi(gpuColors)
 	if err != nil || count < 40 {
 		t.Fatalf("GPU readback color gate failed: %q", gpuColors)
