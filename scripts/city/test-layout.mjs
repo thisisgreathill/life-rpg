@@ -22,8 +22,11 @@ for(const road of roads){
 for(const p of l.placements){
  assert(!free(p.x,p.z,.32),"building collider missing");
  for(let t=0;t<=1;t+=.1){
-  const z=p.entry.z-t*.5;
-  assert(free(p.entry.x,z,.32),"entry approach blocked: "+p.id);
+  const [dx,dz]=A.facing(p);
+  assert(free(p.entry.x+dx*t*.5,p.entry.z+dz*t*.5,.32),"entry approach blocked: "+p.id);
  }
 }
 console.log("road, sidewalk, vehicle footprint and entry regression checks passed");
+
+assert.equal(l.placements.length,8);
+const invalid=structuredClone(l);invalid.placements[0].facing="invalid";assert.throws(()=>A.validate(invalid));
