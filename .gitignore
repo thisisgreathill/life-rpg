@@ -6,3 +6,6 @@ data/
 /internal/web/engine_assets/life_engine.wasm
 
 /tools/asset-inspect/target/
+
+/tools/render-smoke/target/
+/tools/render-smoke/city-preview.ppm
