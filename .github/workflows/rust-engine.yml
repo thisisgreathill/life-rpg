@@ -77,3 +77,23 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked -- --nocapture
+      - name: Install software Vulkan renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: Render actual city geometry with Rust wgpu
+        working-directory: tools/render-smoke
+        env:
+          XDG_RUNTIME_DIR: /tmp
+        run: |
+          cargo generate-lockfile
+          cat Cargo.lock
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo run --locked --release
+      - name: Store Rust-rendered preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-city-preview
+          path: tools/render-smoke/city-preview.ppm
+          if-no-files-found: error
