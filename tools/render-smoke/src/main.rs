@@ -368,3 +368,17 @@ fn main() {
         elapsed
     );
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn city_shader_parses_and_validates() {
+        let module = naga::front::wgsl::parse_str(include_str!("city.wgsl")).expect("valid WGSL");
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::empty(),
+        )
+        .validate(&module)
+        .expect("valid shader module");
+    }
+}
