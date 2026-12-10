@@ -243,3 +243,41 @@ pub extern "C" fn life_building_clear(x: f64, z: f64, w: f64, d: f64) -> u32 {
 pub extern "C" fn life_entry_on_sidewalk(x: f64, z: f64) -> u32 {
     u32::from(crate::street::entry_on_sidewalk(x, z))
 }
+
+thread_local! {
+    static FACADE: RefCell<Vec<crate::architecture::Part>> = const { RefCell::new(Vec::new()) };
+}
+
+#[no_mangle]
+pub extern "C" fn life_facade_prepare(family: u32, height: f64, floors: u32) -> u32 {
+    let parts = crate::architecture::family_from_id(family)
+        .and_then(|family| crate::architecture::plan(family, height, floors));
+    FACADE.with_borrow_mut(|cache| {
+        *cache = parts.unwrap_or_default();
+        cache.len() as u32
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn life_facade_field(index: u32, field: u32) -> f64 {
+    FACADE.with_borrow(|parts| {
+        parts
+            .get(index as usize)
+            .and_then(|part| part.geometry.get(field as usize))
+            .copied()
+            .unwrap_or(f64::NAN)
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn life_facade_color(family: u32, index: u32) -> u32 {
+    FACADE.with_borrow(|parts| {
+        crate::architecture::family_from_id(family)
+            .and_then(|f| {
+                parts
+                    .get(index as usize)
+                    .and_then(|part| crate::architecture::palette(f, part.material))
+            })
+            .unwrap_or(u32::MAX)
+    })
+}
