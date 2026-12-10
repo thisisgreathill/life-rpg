@@ -9,3 +9,6 @@ data/
 
 /tools/render-smoke/target/
 /tools/render-smoke/city-preview.ppm
+
+/tools/render-smoke/city-preview.png
+/tools/render-smoke/facade-preview.png
