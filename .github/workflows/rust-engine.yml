@@ -126,6 +126,28 @@ jobs:
         run: |
           go test -count=1 ./...
           go build -o /tmp/life-browser ./cmd/life
+      - name: Execute WebGPU preview in real Chromium
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          PORT=18766 /tmp/life-browser > /tmp/life-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/life-browser.log' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18766/healthz > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:18766/static/city/rust-preview/ > /dev/null
+          cd tools/browser-smoke
+          ENGINE_SERVER_URL=http://127.0.0.1:18766 go test -mod=mod -v -count=1 -timeout=120s ./...
+          cat go.mod go.sum
+      - name: Retain real browser screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-preview
+          path: tools/browser-smoke/browser-preview.png
+          if-no-files-found: error
       - name: Retain generated renderer
         uses: actions/upload-artifact@v4
         with:
