@@ -1,0 +1,48 @@
+name: Rust engine migration
+on:
+  pull_request:
+  push:
+    branches: ['city/v016-a-hero-block']
+
+permissions:
+  contents: read
+
+jobs:
+  rust-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Rust toolchain
+        working-directory: engine
+        run: rustup show
+      - name: Check language policy
+        working-directory: engine
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$HEAD_BRANCH" = "city/v016-a-hero-block" ]; then
+            # Freeze the pre-migration prototype at its last policy adoption commit.
+            BASE=13ae2ac2532743e8e73f5e289d9e1c63368069a9
+          else
+            BASE=$(git merge-base "${PR_BASE:-$BEFORE}" HEAD)
+          fi
+          cargo run --locked --bin language-policy -- "$BASE" HEAD
+      - name: Format
+        working-directory: engine
+        run: cargo fmt --check
+      - name: Lint
+        working-directory: engine
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Native parity
+        working-directory: engine
+        run: cargo test --locked
+      - name: WASM compile
+        working-directory: engine
+        run: cargo build --locked --release --lib --target wasm32-unknown-unknown
+      - name: Existing Go regression
+        run: go test ./...
