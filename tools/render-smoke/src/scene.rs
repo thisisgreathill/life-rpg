@@ -41,4 +41,3 @@ pub(crate) fn load_city(bytes: &[u8]) -> (Scene, import::Materials) {
     let materials = import::append_bytes(&mut scene, &buildings[imported], bytes);
     (scene, materials)
 }
-

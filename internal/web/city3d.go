@@ -59,6 +59,7 @@ func loadFacade() ([]byte,error) {
 
 func serveCityAsset(w http.ResponseWriter,r *http.Request) bool {
     if serveEngineAsset(w,r) {return true}
+    if serveRustPreview(w,r) {return true}
     if r.URL.Path==facadeURL {
         if r.Method!="GET" && r.Method!="HEAD" {w.WriteHeader(http.StatusMethodNotAllowed);return true}
         data,err:=loadFacade()
