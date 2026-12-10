@@ -9,3 +9,6 @@ Pinned Three.js 0.170.0 is loaded from jsDelivr on the client for WebGL renderin
 
 ## V0.12 City Life
 Drive the teal car near the central plaza (G). If no car is owned, it is a labeled demo loaner. WASD accelerates/reverses/steers, Shift brakes; stop before exiting. E near a building opens a furnished, walkable room with collision; E near the room exit returns outside; Open services links the existing game modules. Eight street NPCs offer scripted choices and store local dialogue history separately from existing reputation. This is a prototype: no car-to-car collisions, distinct vehicle meshes, seamless building doors, or live browser verification.
+
+## V0.13 Ocean Drive
+Original procedural geometry and materials: gradient sky with sun, environment reflection map, asphalt/stone textures, facade detail, palm trees, waterfront skyline, cafe terraces, traffic lights, sculpted vehicle meshes and rounded articulated people. L toggles sunset/day/night. Waterfront is scenery beyond existing traversable boundaries. No GTA assets, no external commercial model pack, no photorealistic claim. Actual visual quality, browser GPU performance and model rendering not yet measured.
