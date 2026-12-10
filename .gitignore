@@ -17,3 +17,5 @@ data/
 /internal/web/engine_assets/renderer_bg.wasm
 
 /tools/browser-smoke/browser-preview.png
+
+/tools/browser-smoke/browser-page.png

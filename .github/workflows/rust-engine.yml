@@ -153,7 +153,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rust-browser-preview
-          path: tools/browser-smoke/browser-preview.png
+          path: |
+            tools/browser-smoke/browser-preview.png
+            tools/browser-smoke/browser-page.png
           if-no-files-found: error
       - name: Retain generated renderer
         uses: actions/upload-artifact@v4
