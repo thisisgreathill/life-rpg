@@ -96,4 +96,5 @@ jobs:
           path: |
             tools/render-smoke/city-preview.ppm
             tools/render-smoke/city-preview.png
+            tools/render-smoke/facade-preview.png
           if-no-files-found: error
