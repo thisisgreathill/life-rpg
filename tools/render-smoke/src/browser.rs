@@ -6,6 +6,7 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::{HtmlCanvasElement, Response};
 
 thread_local! {
+    static GPU_FAILED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FRAME_LOOP: RefCell<Option<Closure<dyn FnMut()>>> = const { RefCell::new(None) };
 }
 
@@ -33,13 +34,9 @@ pub fn start() {
         let Some(status) = document.get_element_by_id("status") else {
             return;
         };
-        let result = run().await;
-        match result {
-            Ok(()) => {}
-            Err(err) => {
-                status.set_text_content(Some(&format!("Rust WebGPU unavailable: {err:?}")));
-                let _ = status.set_attribute("data-state", "error");
-            }
+        if let Err(err) = run().await {
+            status.set_text_content(Some(&format!("Rust WebGPU unavailable: {err:?}")));
+            let _ = status.set_attribute("data-state", "error");
         }
     });
 }
@@ -84,6 +81,17 @@ async fn run() -> Result<(), JsValue> {
         .request_device(&wgpu::DeviceDescriptor::default(), None)
         .await
         .map_err(|e| error(&e.to_string()))?;
+    device.on_uncaptured_error(Box::new(|err| {
+        GPU_FAILED.with(|failed| failed.set(true));
+        if let Some(status) = web_sys::window()
+            .and_then(|w| w.document())
+            .and_then(|d| d.get_element_by_id("status"))
+        {
+            status.set_text_content(Some(&format!("WebGPU validation: {err}")));
+            let _ = status.set_attribute("data-state", "error");
+        }
+    }));
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
     let config = surface
         .get_default_config(&adapter, canvas.width(), canvas.height())
         .ok_or_else(|| error("surface configuration unavailable"))?;
@@ -104,11 +112,36 @@ async fn run() -> Result<(), JsValue> {
     });
     let prepared = gpu::Prepared::new(&device, &queue, config.format, &scene, &materials);
     let depth_view = depth.create_view(&Default::default());
+    if let Some(err) = device.pop_error_scope().await {
+        return Err(error(&format!("GPU setup validation: {err}")));
+    }
     let status = document
         .get_element_by_id("status")
         .ok_or_else(|| error("status unavailable"))?;
+    // Validate an actual draw submission before reporting ready.
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let first = surface
+        .get_current_texture()
+        .map_err(|e| error(&e.to_string()))?;
+    let view = first.texture.create_view(&Default::default());
+    let mut encoder = device.create_command_encoder(&Default::default());
+    prepared.draw(
+        &queue,
+        &view,
+        &depth_view,
+        [34.0, 26.0, -48.0, 2.0, 0.0, 2.0, 0.0, 0.0],
+        &mut encoder,
+    );
+    queue.submit([encoder.finish()]);
+    first.present();
+    if let Some(err) = device.pop_error_scope().await {
+        return Err(error(&format!("GPU draw validation: {err}")));
+    }
     let mut frames = 0_u32;
     let callback = Closure::<dyn FnMut()>::new(move || {
+        if GPU_FAILED.with(|failed| failed.get()) {
+            return;
+        }
         // Keep the surface, device and resources alive for the page lifetime.
         let _instance = &instance;
         let _depth = &depth;
