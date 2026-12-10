@@ -148,7 +148,7 @@ pub extern "C" fn life_car_advance(seconds: f64, throttle: f64, steer: f64, brak
             let result = physics::car_step(car, input, dt, |x, z, r| {
                 physics::free_circle(x, z, r, rects, circles, *bounds)
             });
-            *impact = impact.max(result.impact);
+            *impact = (*impact).max(result.impact);
         })
     })
 }
@@ -180,7 +180,9 @@ pub extern "C" fn life_vertical_tick(jump: u32, ground: f64) -> u32 {
     if jump > 1 || !ground.is_finite() {
         return 0;
     }
-    WORLD.with_borrow_mut(|w| physics::vertical_step(&mut w.vertical, physics::DT, jump == 1, ground));
+    WORLD.with_borrow_mut(|w| {
+        physics::vertical_step(&mut w.vertical, physics::DT, jump == 1, ground);
+    });
     1
 }
 
