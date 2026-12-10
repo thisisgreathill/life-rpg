@@ -8,7 +8,7 @@ const WIDTH: u32 = 640;
 const HEIGHT: u32 = 384;
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
-fn load_city() -> Scene {
+fn load_city() -> (Scene, import::Materials) {
     let layout: serde_json::Value =
         serde_json::from_str(include_str!("../../../internal/web/city/hero-block.json"))
             .expect("layout JSON");
@@ -44,11 +44,11 @@ fn load_city() -> Scene {
         .position(|p| p["id"].as_str() == Some("properties"))
         .expect("Casa Marina");
     let mut scene = Scene::city_with_import(&buildings, Some(imported)).expect("city geometry");
-    import::append(&mut scene, &buildings[imported]);
-    scene
+    let materials = import::append(&mut scene, &buildings[imported]);
+    (scene, materials)
 }
 
-async fn draw(scene: &Scene) -> Vec<u8> {
+async fn draw(scene: &Scene, materials: &import::Materials) -> Vec<u8> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends: wgpu::Backends::VULKAN,
         ..Default::default()
@@ -68,7 +68,10 @@ async fn draw(scene: &Scene) -> Vec<u8> {
     let vertex_bytes: Vec<u8> = scene
         .vertices
         .iter()
-        .flat_map(|v| v.position.into_iter().chain(v.normal).chain(v.color))
+        .zip(&materials.attributes)
+        .flat_map(|(v, m)| {
+            v.position.into_iter().chain(v.normal).chain(v.color).chain(*m)
+        })
         .flat_map(f32::to_le_bytes)
         .collect();
     let index_bytes: Vec<u8> = scene.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
@@ -82,11 +85,61 @@ async fn draw(scene: &Scene) -> Vec<u8> {
         contents: &index_bytes,
         usage: wgpu::BufferUsages::INDEX,
     });
+    let atlas = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("base color array"),
+        size: wgpu::Extent3d {
+            width: import::SIZE,
+            height: import::SIZE,
+            depth_or_array_layers: materials.layers.len() as u32,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: FORMAT,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        view_formats: &[],
+    });
+    for (i, layer) in materials.layers.iter().enumerate() {
+        queue.write_texture(
+            wgpu::ImageCopyTexture {
+                texture: &atlas,
+                mip_level: 0,
+                origin: wgpu::Origin3d {
+                    x: 0,
+                    y: 0,
+                    z: i as u32,
+                },
+                aspect: wgpu::TextureAspect::All,
+            },
+            layer,
+            wgpu::ImageDataLayout {
+                offset: 0,
+                bytes_per_row: Some(import::SIZE * 4),
+                rows_per_image: Some(import::SIZE),
+            },
+            wgpu::Extent3d {
+                width: import::SIZE,
+                height: import::SIZE,
+                depth_or_array_layers: 1,
+            },
+        );
+    }
+    let atlas_view = atlas.create_view(&wgpu::TextureViewDescriptor {
+        dimension: Some(wgpu::TextureViewDimension::D2Array),
+        ..Default::default()
+    });
+    let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+        address_mode_u: wgpu::AddressMode::Repeat,
+        address_mode_v: wgpu::AddressMode::Repeat,
+        mag_filter: wgpu::FilterMode::Linear,
+        min_filter: wgpu::FilterMode::Linear,
+        ..Default::default()
+    });
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("city shader"),
         source: wgpu::ShaderSource::Wgsl(include_str!("city.wgsl").into()),
     });
-    let attributes = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x3];
+    let attributes = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Float32x3];
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("city pipeline"),
         layout: None,
@@ -94,7 +147,7 @@ async fn draw(scene: &Scene) -> Vec<u8> {
             module: &shader,
             entry_point: "vs_main",
             buffers: &[wgpu::VertexBufferLayout {
-                array_stride: 36,
+                array_stride: 56,
                 step_mode: wgpu::VertexStepMode::Vertex,
                 attributes: &attributes,
             }],
@@ -117,6 +170,20 @@ async fn draw(scene: &Scene) -> Vec<u8> {
         }),
         multisample: Default::default(),
         multiview: None,
+    });
+    let material_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("base color resources"),
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&atlas_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::Sampler(&sampler),
+            },
+        ],
     });
     let size = wgpu::Extent3d {
         width: WIDTH,
@@ -180,6 +247,7 @@ async fn draw(scene: &Scene) -> Vec<u8> {
             occlusion_query_set: None,
         });
         pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &material_group, &[]);
         pass.set_vertex_buffer(0, vertex.slice(..));
         pass.set_index_buffer(index.slice(..), wgpu::IndexFormat::Uint32);
         pass.draw_indexed(0..scene.indices.len() as u32, 0, 0..1);
@@ -215,9 +283,9 @@ async fn draw(scene: &Scene) -> Vec<u8> {
 }
 
 fn main() {
-    let scene = load_city();
+    let (scene, materials) = load_city();
     let start = std::time::Instant::now();
-    let pixels = pollster::block_on(draw(&scene));
+    let pixels = pollster::block_on(draw(&scene, &materials));
     let elapsed = start.elapsed();
     let mut colors = std::collections::BTreeSet::new();
     for px in pixels.chunks_exact(4) {
