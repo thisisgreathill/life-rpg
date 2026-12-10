@@ -33,7 +33,8 @@ pub fn append(scene: &mut Scene, building: &Building) -> Materials {
         let source = &blob[view.offset()..view.offset() + view.length()];
         let decoded = image::load_from_memory(source).expect("decode embedded image");
         let rgba = decoded.to_rgba8();
-        let scaled = image::imageops::resize(&rgba, SIZE, SIZE, image::imageops::FilterType::Triangle);
+        let scaled =
+            image::imageops::resize(&rgba, SIZE, SIZE, image::imageops::FilterType::Triangle);
         materials.layers.push(scaled.into_raw());
     }
     assert_eq!(materials.layers.len(), 10);
