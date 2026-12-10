@@ -1,5 +1,6 @@
 //! Metric street geometry, ported from the frozen V0.16 preview.
 use crate::physics::Rect;
+use std::sync::OnceLock;
 
 pub const ROADS: [f64; 2] = [-9.75, 9.75];
 pub const HALF_LANEWAY: f64 = 2.75;
@@ -24,7 +25,12 @@ pub struct Part {
     pub rect: Rect,
 }
 
-pub fn street_plan() -> Vec<Part> {
+pub fn street_plan() -> &'static [Part] {
+    static PLAN: OnceLock<Vec<Part>> = OnceLock::new();
+    PLAN.get_or_init(build_street_plan)
+}
+
+fn build_street_plan() -> Vec<Part> {
     let mut parts = Vec::new();
     let mut put = |kind, x, z, w, d| {
         parts.push(Part {
