@@ -1,0 +1,12 @@
+[package]
+name = "life-render-smoke"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+life-engine = { path = "../../engine" }
+wgpu = "=0.19.4"
+pollster = "=0.3.0"
+serde_json = "=1.0.157"
