@@ -17,9 +17,7 @@ pub struct Glb<'a> {
 
 fn word(bytes: &[u8], offset: usize) -> Option<u32> {
     let end = offset.checked_add(4)?;
-    Some(u32::from_le_bytes(
-        bytes.get(offset..end)?.try_into().ok()?,
-    ))
+    Some(u32::from_le_bytes(bytes.get(offset..end)?.try_into().ok()?))
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Glb<'_>, Error> {
