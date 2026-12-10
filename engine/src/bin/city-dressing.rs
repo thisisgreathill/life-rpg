@@ -6,6 +6,8 @@ fn main() {
     let destination = env::args().nth(1).expect("output GLB path");
     let mut scene = ocean_drive();
     scene.append(life_engine::vegetation::palms());
+    scene.append(life_engine::street_detail::surfaces());
+    scene.append(life_engine::street_detail::waterfront());
     let count = scene.vertices.len();
     let mut bin = Vec::new();
     let mut min = [f32::INFINITY; 3];

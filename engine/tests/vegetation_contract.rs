@@ -16,15 +16,12 @@ fn palm_mesh_is_finite_and_grounded_at_legacy_anchors() {
         let length = v.normal.iter().map(|v| v * v).sum::<f32>();
         assert!((length - 1.0).abs() < 0.001);
         if y < 2.0 {
-            assert!(anchors
-                .iter()
-                .any(|a| (x - a[0]).hypot(z - a[1]) < 0.3));
+            assert!(anchors.iter().any(|a| (x - a[0]).hypot(z - a[1]) < 0.3));
         }
     }
     for a in anchors {
         assert!(scene.vertices.iter().any(|v| {
-            v.position[1] == 0.0
-                && (v.position[0] - a[0]).hypot(v.position[2] - a[1]) < 0.3
+            v.position[1] == 0.0 && (v.position[0] - a[0]).hypot(v.position[2] - a[1]) < 0.3
         }));
     }
     assert!(scene

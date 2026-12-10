@@ -40,6 +40,8 @@ pub(crate) fn load_city(bytes: &[u8]) -> (Scene, import::Materials) {
     let mut scene = Scene::city_with_import(&buildings, Some(imported)).expect("city geometry");
     scene.append(life_engine::dressing::ocean_drive());
     scene.append(life_engine::vegetation::palms());
+    scene.append(life_engine::street_detail::surfaces());
+    scene.append(life_engine::street_detail::waterfront());
     let materials = import::append_bytes(&mut scene, &buildings[imported], bytes);
     (scene, materials)
 }
