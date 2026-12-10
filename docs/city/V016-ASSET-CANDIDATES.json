@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "status": "planning_only",
+  "units": "m",
+  "up": "Y",
+  "assets": [
+    {
+      "id": "facade_urban_apartments",
+      "type": "architecture",
+      "source": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "licenseClaim": "CC0",
+      "status": "candidate"
+    },
+    {
+      "id": "art_deco_skyscraper",
+      "type": "architecture",
+      "source": "https://mint.gg/free-3d-models/art-deco-skyscraper",
+      "licenseClaim": "CC0",
+      "status": "candidate"
+    },
+    {
+      "id": "painted_plaster_006",
+      "type": "material",
+      "source": "https://ambientcg.com/view?id=PaintedPlaster006",
+      "licenseClaim": "CC0",
+      "status": "candidate"
+    }
+  ],
+  "requiredReadyFields": [
+    "id",
+    "localUrl",
+    "sha256",
+    "license",
+    "source",
+    "bytes",
+    "triangles",
+    "bounds",
+    "pivot",
+    "lodIds",
+    "colliders",
+    "materialSlots",
+    "status"
+  ],
+  "note": "No candidate has been downloaded, validated, or integrated. Do not consume from runtime."
+}
