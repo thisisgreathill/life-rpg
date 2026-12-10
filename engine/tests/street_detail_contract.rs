@@ -26,3 +26,22 @@ fn solid_waterfront_props_stay_outside_playable_bounds() {
         assert!(v.position[0].abs() < 34.0);
     }
 }
+
+#[test]
+fn cafes_have_valid_curved_geometry_and_clear_world_boundary() {
+    let scene = life_engine::street_detail::cafe_terraces();
+    assert!(scene.indices.len() > 3000);
+    assert_eq!(scene.indices.len() % 3, 0);
+    assert!(scene
+        .indices
+        .iter()
+        .all(|i| (*i as usize) < scene.vertices.len()));
+    assert!(scene.vertices.iter().any(|v| v.position[1] > 2.4));
+    for v in &scene.vertices {
+        assert!(v.position.iter().all(|n| n.is_finite()));
+        assert!(v.position[2] < -32.0 && v.position[2] > -38.0);
+        assert!((6.9..=13.91).contains(&v.position[0].abs()));
+        let length = v.normal.iter().map(|n| n * n).sum::<f32>();
+        assert!((length - 1.0).abs() < 0.0001);
+    }
+}

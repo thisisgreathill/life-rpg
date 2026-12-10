@@ -151,5 +151,70 @@ pub fn waterfront() -> Scene {
             scene.cuboid([px+dx,0.55,z,0.15,0.25+(i%3) as f64*0.11,0.32],if i%2==0 {0x567149} else {0x768e59},[0.0;2],0);
         }
     }
+    scene.append(cafe_terraces());
+    scene
+}
+
+/// Round furniture and fabric umbrella profiles with continuous surface normals.
+#[rustfmt::skip]
+fn tapered(scene: &mut Scene, center: [f32;3], profile: [f32;3], rgb: [u32; 2]) {
+    let [x,y,z]=center;
+    let [h,r0,r1]=profile;
+    let slope = (r0-r1)/h;
+    let inv = (1.0+slope*slope).sqrt().recip();
+    for i in 0..24 {
+        let base = scene.vertices.len() as u32;
+        let col = color(rgb[(i/3)%2]);
+        for (j,r,dy) in [(i,r0,0.0),(i,r1,h),(i+1,r1,h),(i+1,r0,0.0)] {
+            let a = j as f32*TAU/24.0;
+            let (s,c) = a.sin_cos();
+            scene.vertices.push(Vertex {
+                position: [x+r*c,y+dy,z+r*s],
+                normal: [c*inv,slope*inv,s*inv],
+                color: col,
+            });
+        }
+        scene.indices.extend([base,base+1,base+2,base,base+2,base+3]);
+    }
+    disc(scene,[x,y+h,z],r1,rgb[0]);
+}
+
+/// Two small terrace groups, four tables total, behind the existing world boundary.
+/// Decorative only: access and collision activation belong to a future migration.
+#[rustfmt::skip]
+pub fn cafe_terraces() -> Scene {
+    let mut scene=Scene::default();
+    let metal=0x3e4545;
+    let timber=0x9a7958;
+    let canvas=[0xc5b89c,0x6e817b];
+    for x in [-12.4_f32,-8.5,8.5,12.4] {
+        let z=-35.5_f32;
+        let (xx,zz)=(x as f64,z as f64);
+        // Paved pad, round table, central weighted foot and umbrella pole.
+        scene.cuboid([xx,-0.019,zz,3.0,0.10,3.0],0xb4a798,[0.0;2],0);
+        tapered(&mut scene,[x,0.081,z],[0.08,0.34,0.28],[metal;2]);
+        tapered(&mut scene,[x,0.161,z],[0.58,0.052,0.043],[metal;2]);
+        tapered(&mut scene,[x,0.741,z],[0.055,0.55,0.55],[timber;2]);
+        tapered(&mut scene,[x,0.796,z],[1.62,0.025,0.025],[metal;2]);
+        tapered(&mut scene,[x,2.16,z],[0.30,1.17,0.045],canvas);
+        tapered(&mut scene,[x,2.46,z],[0.05,0.045,0.023],[metal;2]);
+        // Two chairs face the table. Their rear rails and slats are actual geometry.
+        for side in [-1.0_f64,1.0] {
+            let cz=zz+side*0.91;
+            for dx in [-0.21,0.21] {
+                for dz in [-0.20,0.20] {
+                    scene.cuboid([xx+dx,0.081,cz+dz,0.035,0.41,0.035],metal,[0.0;2],0);
+                }
+                scene.cuboid([xx+dx,0.49,cz+side*0.22,0.035,0.43,0.035],metal,[0.0;2],0);
+            }
+            for i in 0..5 {
+                let dz=-0.20+i as f64*0.10;
+                scene.cuboid([xx,0.49,cz+dz,0.48,0.045,0.092],timber,[0.0;2],0);
+            }
+            for y in [0.65,0.79,0.89] {
+                scene.cuboid([xx,y,cz+side*0.22,0.48,0.07,0.036],timber,[0.0;2],0);
+            }
+        }
+    }
     scene
 }
