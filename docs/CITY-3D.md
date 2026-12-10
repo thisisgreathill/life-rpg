@@ -6,3 +6,6 @@ Sculta v0.4.6 (GPL-3.0-or-later; https://github.com/wrong-nebula/sculta) is a se
 
 ## V0.10 Living Streets
 Pinned Three.js 0.170.0 is loaded from jsDelivr on the client for WebGL rendering; an independent Canvas2D preview is used if initialization fails. Geometry is authored procedurally: distinct buildings, windows, landscaping, traffic, moving NPCs, articulated avatar, perspective follow camera, shadows. No generated Sculta mesh is claimed. No server-side GPU needed. CDN availability, real-device frame rate and appearance are unverified.
+
+## V0.12 City Life
+Drive the teal car near the central plaza (G). If no car is owned, it is a labeled demo loaner. WASD accelerates/reverses/steers, Shift brakes; stop before exiting. E near a building opens a furnished, walkable room with collision; E near the room exit returns outside; Open services links the existing game modules. Eight street NPCs offer scripted choices and store local dialogue history separately from existing reputation. This is a prototype: no car-to-car collisions, distinct vehicle meshes, seamless building doors, or live browser verification.
