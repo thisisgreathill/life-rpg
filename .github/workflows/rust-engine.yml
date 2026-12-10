@@ -44,5 +44,14 @@ jobs:
       - name: WASM compile
         working-directory: engine
         run: cargo build --locked --release --lib --target wasm32-unknown-unknown
-      - name: Existing Go regression
-        run: go test ./...
+      - name: Embed actual Rust WASM build
+        run: |
+          cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/engine_assets/life_engine.wasm
+          wc -c internal/web/engine_assets/life_engine.wasm
+          sha256sum internal/web/engine_assets/life_engine.wasm
+      - name: Go regression with embedded WASM
+        env:
+          REQUIRE_ENGINE_WASM: '1'
+        run: go test -count=1 ./...
+      - name: Go server build
+        run: go build -o /tmp/life ./cmd/life
