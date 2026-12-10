@@ -8,6 +8,9 @@ import (
 //go:embed city3d.js
 var cityScript []byte
 
+//go:embed city-controls.js
+var cityControls []byte
+
 //go:embed city-webgl.js
 var cityWebGL []byte
 
@@ -20,6 +23,9 @@ func serveCityAsset(w http.ResponseWriter,r *http.Request) bool {
     switch r.URL.Path {
     case "/static/city3d.js":
         content=cityScript
+        mime="text/javascript; charset=utf-8"
+    case "/static/city-controls.js":
+        content=cityControls
         mime="text/javascript; charset=utf-8"
     case "/static/city-webgl.js":
         content=cityWebGL

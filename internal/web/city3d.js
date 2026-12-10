@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id), canvas=$("city-view");
-if(!canvas)return;
+if(!canvas)return;const lock=document.getElementById("world-lock"),jump=document.getElementById("world-jump");if(lock){lock.disabled=true;lock.textContent="Mouse look needs WebGL"}if(jump)jump.disabled=true;const mm=document.getElementById("world-map");if(mm)mm.hidden=true;
 const ctx=canvas.getContext("2d");
 if(!ctx){$("world-assets").textContent="Canvas unavailable. Use the district links.";return}
 const districts=[["development","Academy",-16,-16,9,"#397e90"],["jobs","Career Center",0,-16,13,"#526c99"],["exchange","Exchange",16,-16,15,"#387c72"],["gym","Wellness",-16,0,6,"#668353"],["companies","Enterprise",16,0,11,"#897454"],["properties","Residences",-16,16,9,"#846c91"],["mall","Shopping Mall",0,16,7,"#946e64"],["people","Social Club",16,16,8,"#547a91"]].map(([id,name,x,z,h,c])=>({id,name,x,z,h,c,w:9,d:9}));
