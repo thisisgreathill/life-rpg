@@ -72,7 +72,8 @@ function setLighting(k){lighting=k;const v=daySettings[k];scene.background.setHe
 const ground=textured(box(scene,0,-.28,0,82,.28,76,0x78917e,false),'stone',20,18);
 const street=globalThis.NovaArchitecture.streetPlan(),roads=street.roads;
 const streetStyles={asphalt:{y:.004,h:.035,c:0x53565a,tex:"asphalt"},sidewalk:{y:0,h:.14,c:0xb6afa0,tex:"stone"},curb:{y:0,h:.15,c:0xc8c0b3},edge:{y:.043,h:.008,c:0xc4c0ad},dash:{y:.043,h:.008,c:0xd6d1bd},crosswalk:{y:.043,h:.008,c:0xe1dbcb}};
-for(const p of street.parts){const s=streetStyles[p.tag];const o=box(scene,p.x,s.y,p.z,p.w,s.h,p.d,s.c,false);if(s.tex)textured(o,s.tex,Math.max(.5,p.w/2),Math.max(.5,p.d/2),p.tag==="asphalt"?.72:.88);}
+for(const p of street.parts){const s=streetStyles[p.tag];if(!s.tex)continue;const o=box(scene,p.x,s.y,p.z,p.w,s.h,p.d,s.c,false);textured(o,s.tex,Math.max(.5,p.w/2),Math.max(.5,p.d/2),p.tag==="asphalt"?.72:.88);}
+for(const [tag,s] of Object.entries(streetStyles)){if(s.tex)continue;const parts=street.parts.filter(p=>p.tag===tag);if(!parts.length)continue;const batch=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat(s.c),parts.length),d=new T.Object3D();parts.forEach((p,i)=>{d.position.set(p.x,s.y+s.h/2,p.z);d.scale.set(p.w,s.h,p.d);d.updateMatrix();batch.setMatrixAt(i,d.matrix)});batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();batch.receiveShadow=true;scene.add(batch);}
 const districts=[
 ["development","Academy",-18,-18,7,0xb8b1a2,"academy"],["jobs","Career Center",0,-18,13,0x9eabb1,"office"],["exchange","Exchange",18,-18,19,0x7f9aa7,"tower"],["gym","Wellness",-18,0,5,0xd2c0a3,"gym"],["companies","Enterprise",18,0,12,0x929b9a,"office"],["properties","Residences",-18,18,8,0xc6ad98,"home"],["mall","Shopping Mall",0,18,6,0xb7a9a1,"mall"],["people","Social Club",18,18,6,0xbba18c,"club"]
 ].map(([id,name,x,z,h,c,kind])=>({id,name,x,z,h,c,kind,w:10,d:10,sign:null}));
