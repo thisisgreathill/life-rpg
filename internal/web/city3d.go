@@ -11,6 +11,9 @@ var cityScript []byte
 //go:embed city-controls.js
 var cityControls []byte
 
+//go:embed asset-credits.txt
+var assetCredits []byte
+
 //go:embed city-physics.js
 var cityPhysics []byte
 
@@ -30,6 +33,9 @@ func serveCityAsset(w http.ResponseWriter,r *http.Request) bool {
     case "/static/city-controls.js":
         content=cityControls
         mime="text/javascript; charset=utf-8"
+    case "/static/asset-credits.txt":
+        content=assetCredits
+        mime="text/plain; charset=utf-8"
     case "/static/city-physics.js":
         content=cityPhysics
         mime="text/javascript; charset=utf-8"

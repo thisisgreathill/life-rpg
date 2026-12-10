@@ -15,3 +15,6 @@ Original procedural geometry and materials: gradient sky with sun, environment r
 
 ## V0.14 Physics
 Fixed 120 Hz step, 9.81 m/s² gravity, circle-vs-AABB and three-circle car footprint, bicycle steering, rolling resistance, braking, moving street obstacles, pushable bins, jointed knees and elbows and procedural bump textures. This is a simplified planar custom physics simulation, not a general rigid-body engine. Automated pure-math checks: `node scripts/test-city-physics.mjs`. Browser FPS and visuals are not measured. No new runtime dependency.
+
+## V0.15 Real Asset Preview
+Uses pinned Rocketbox-derived GLBs via avatar-studio, MIT notices served from /static/asset-credits.txt. The 13 MB player and 12 MB NPC source models are fetched lazily, cloned with SkeletonUtils and played with Idle/Walk AnimationMixer clips. Running speeds up walk; no separate run/jump clip. Poly Haven CC0 maps are resolved via the public files API and applied as diffuse/normal/roughness. Asset status reports actual successful loads, procedural fallbacks stay visible on failure. Optional SSAO via Three.js 0.170.0. External assets were not downloadable in the authoring environment; CORS, appearance and browser performance remain unverified. No GTA assets used.
