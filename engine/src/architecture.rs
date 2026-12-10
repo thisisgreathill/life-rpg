@@ -147,3 +147,38 @@ pub fn plan(family: Family, h: f64, floors: u32) -> Option<Vec<Part>> {
     }
     Some(parts)
 }
+
+pub fn palette(family: Family, material: &str) -> Option<u32> {
+    let colors = match family {
+        Family::Coastal => [
+            0xc6b4a0, 0xe1d6c3, 0x8b8475, 0x4e5552, 0x9cbdc7, 0x9c7060, 0x866a55,
+        ],
+        Family::Modern => [
+            0xb7b6ab, 0xd3d3cc, 0x666d70, 0x333d42, 0x90b5c4, 0x52676d, 0x7f6b58,
+        ],
+        Family::Deco => [
+            0xd2c3aa, 0xece1ce, 0x958577, 0x5c655d, 0x9db8bf, 0x668c86, 0x966b4e,
+        ],
+    };
+    let index = match material {
+        "wall" => 0,
+        "trim" => 1,
+        "base" => 2,
+        "metal" => 3,
+        "glass" => 4,
+        "accent" => 5,
+        "wood" => 6,
+        "emissive" => return Some(0xffe4b6),
+        _ => return None,
+    };
+    Some(colors[index])
+}
+
+pub fn family_from_id(id: u32) -> Option<Family> {
+    match id {
+        0 => Some(Family::Coastal),
+        1 => Some(Family::Modern),
+        2 => Some(Family::Deco),
+        _ => None,
+    }
+}
