@@ -3,6 +3,7 @@ use life_engine::glb::{coastal_facade, FACADE_NODES};
 use life_engine::render::{Building, Scene, Vertex};
 
 pub fn append(scene: &mut Scene, building: &Building) {
+    assert_eq!(building.quarter_turns, 0, "curated north-facing facade only");
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../internal/web/city/assets/urban-facade-c005a75d1636");
     let mut bytes = Vec::new();
