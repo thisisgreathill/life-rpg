@@ -1,9 +1,13 @@
 package web
 
 import (
-    _ "embed"
+    "embed"
     "net/http"
+    "strings"
 )
+
+//go:embed city/architecture.js city/hero-block.json city/manifest.json
+var cityArchitecture embed.FS
 
 //go:embed city3d.js
 var cityScript []byte
@@ -24,6 +28,20 @@ var cityWebGL []byte
 var cityMeshes []byte
 
 func serveCityAsset(w http.ResponseWriter,r *http.Request) bool {
+    if strings.HasPrefix(r.URL.Path,"/static/city/") {
+        var name,mime string
+        switch r.URL.Path {
+        case "/static/city/architecture.js": name="city/architecture.js";mime="text/javascript; charset=utf-8"
+        case "/static/city/hero-block.json": name="city/hero-block.json";mime="application/json"
+        case "/static/city/manifest.json": name="city/manifest.json";mime="application/json"
+        default: http.NotFound(w,r);return true
+        }
+        if r.Method!="GET" && r.Method!="HEAD" {w.WriteHeader(http.StatusMethodNotAllowed);return true}
+        data,err:=cityArchitecture.ReadFile(name);if err!=nil{http.Error(w,"asset unavailable",500);return true}
+        w.Header().Set("Content-Type",mime)
+        if r.Method=="GET"{_,_=w.Write(data)}
+        return true
+    }
     var content []byte
     var mime string
     switch r.URL.Path {

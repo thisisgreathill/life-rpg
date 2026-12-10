@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "units": "m",
+  "up": "Y",
+  "status": "authored-preview",
+  "bounds": [
+    -34,
+    34,
+    -32,
+    32
+  ],
+  "placements": [
+    {
+      "id": "properties",
+      "family": "coastal",
+      "name": "Casa Marina",
+      "x": -18,
+      "z": 18,
+      "w": 10,
+      "d": 10,
+      "h": 9,
+      "entry": {
+        "x": -18,
+        "z": 12.2
+      },
+      "floors": 3
+    },
+    {
+      "id": "mall",
+      "family": "modern",
+      "name": "Palmora",
+      "x": 0,
+      "z": 18,
+      "w": 10,
+      "d": 10,
+      "h": 6.5,
+      "entry": {
+        "x": 0,
+        "z": 12.2
+      },
+      "floors": 2
+    },
+    {
+      "id": "people",
+      "family": "deco",
+      "name": "Hotel Valera",
+      "x": 18,
+      "z": 18,
+      "w": 10,
+      "d": 10,
+      "h": 9.5,
+      "entry": {
+        "x": 18,
+        "z": 12.2
+      },
+      "floors": 3
+    }
+  ]
+}
