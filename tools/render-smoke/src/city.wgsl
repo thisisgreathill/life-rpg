@@ -1,6 +1,10 @@
 @group(0) @binding(0) var albedo: texture_2d_array<f32>;
 @group(0) @binding(1) var albedo_sampler: sampler;
-const EYE: vec3<f32> = vec3<f32>(34.0, 26.0, -48.0);
+struct Camera {
+    eye: vec4<f32>,
+    target: vec4<f32>,
+}
+@group(0) @binding(2) var<uniform> camera: Camera;
 
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
@@ -19,15 +23,15 @@ fn vs_main(
     @location(3) uv: vec2<f32>,
     @location(4) material: vec3<f32>,
 ) -> VertexOut {
-    let forward = normalize(vec3<f32>(0.0, 2.0, 0.0) - EYE);
+    let forward = normalize(camera.target.xyz - camera.eye.xyz);
     let right = normalize(cross(forward, vec3<f32>(0.0, 1.0, 0.0)));
     let up = cross(right, forward);
-    let delta = position - EYE;
+    let delta = position - camera.eye.xyz;
     let z = dot(delta, forward);
     let near = 0.1;
     let far = 200.0;
     var out: VertexOut;
-    out.clip = vec4<f32>(dot(delta, right) * 1.2, dot(delta, up) * 2.0,
+    out.clip = vec4<f32>(dot(delta, right) * camera.eye.w * 0.6, dot(delta, up) * camera.eye.w,
         z * far / (far - near) - far * near / (far - near), z);
     out.normal = normal;
     out.color = color;
@@ -44,7 +48,7 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
     let metal = clamp(in.material.z, 0.0, 1.0);
     let n = normalize(in.normal);
     let l = normalize(vec3<f32>(-0.5, 0.8, -0.4));
-    let v = normalize(EYE - in.world);
+    let v = normalize(camera.eye.xyz - in.world);
     let h = normalize(l + v);
     let nl = max(dot(n, l), 0.0);
     let nv = max(dot(n, v), 0.001);
