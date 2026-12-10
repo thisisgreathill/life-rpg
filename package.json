@@ -1,0 +1,12 @@
+{
+  "name": "life-rpg-asset-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "city:assets": "node scripts/generate-city-assets.mjs",
+    "city:check": "node --check internal/web/city3d.js && node --check scripts/generate-city-assets.mjs"
+  },
+  "devDependencies": {
+    "sculta-3d": "0.4.6"
+  }
+}
