@@ -212,3 +212,34 @@ pub extern "C" fn life_slide_axis(x: f64, z: f64, dx: f64, dz: f64, r: f64, axis
         }
     })
 }
+
+#[no_mangle]
+pub extern "C" fn life_street_count() -> u32 {
+    crate::street::street_plan().len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn life_street_field(index: u32, field: u32) -> f64 {
+    let parts = crate::street::street_plan();
+    let Some(p) = parts.get(index as usize) else {
+        return f64::NAN;
+    };
+    match field {
+        0 => p.kind as u32 as f64,
+        1 => p.rect.x,
+        2 => p.rect.z,
+        3 => p.rect.w,
+        4 => p.rect.d,
+        _ => f64::NAN,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn life_building_clear(x: f64, z: f64, w: f64, d: f64) -> u32 {
+    u32::from(crate::street::building_clear(&Rect { x, z, w, d }))
+}
+
+#[no_mangle]
+pub extern "C" fn life_entry_on_sidewalk(x: f64, z: f64) -> u32 {
+    u32::from(crate::street::entry_on_sidewalk(x, z))
+}
