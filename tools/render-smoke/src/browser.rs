@@ -40,11 +40,10 @@ async fn run() -> Result<(), JsValue> {
         .get_element_by_id("city")
         .ok_or_else(|| error("canvas unavailable"))?
         .dyn_into()?;
-    let response: Response = JsFuture::from(window.fetch_with_str(
-        "/static/city/assets/urban-facade-c005a75d1636.glb",
-    ))
-    .await?
-    .dyn_into()?;
+    let response: Response =
+        JsFuture::from(window.fetch_with_str("/static/city/assets/urban-facade-c005a75d1636.glb"))
+            .await?
+            .dyn_into()?;
     if !response.ok() {
         return Err(error("GLB fetch failed"));
     }
