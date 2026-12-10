@@ -17,6 +17,11 @@ rustup toolchain install stable --profile minimal
 cp engine/target/wasm32-unknown-unknown/release/life_engine.wasm internal/web/engine_assets/
 (
   cd tools/render-smoke
+  # Render may preserve the previously patched registry source across builds.
+  # Re-extract only the pinned crate from the existing checksum-verified cache.
+  for source in "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/wgpu-0.19.4; do
+    if [ -d "$source" ]; then rm -rf -- "$source"; fi
+  done
   cargo +1.85.1 fetch --locked --target wasm32-unknown-unknown
   rustc +1.85.1 --edition=2021 patch_webgpu.rs -o /tmp/life-webgpu-patch
   sources=( "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/wgpu-0.19.4/src/backend/webgpu.rs )
