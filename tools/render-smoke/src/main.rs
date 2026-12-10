@@ -1,3 +1,5 @@
+mod import;
+
 use life_engine::architecture::Family;
 use life_engine::render::{Building, Scene};
 use wgpu::util::DeviceExt;
@@ -35,7 +37,15 @@ fn load_city() -> Scene {
         })
         .collect();
     assert_eq!(buildings.len(), 8);
-    Scene::city(&buildings).expect("city geometry")
+    let imported = layout["placements"]
+        .as_array()
+        .expect("placements")
+        .iter()
+        .position(|p| p["id"].as_str() == Some("properties"))
+        .expect("Casa Marina");
+    let mut scene = Scene::city_with_import(&buildings, Some(imported)).expect("city geometry");
+    import::append(&mut scene, &buildings[imported]);
+    scene
 }
 
 async fn draw(scene: &Scene) -> Vec<u8> {
