@@ -114,4 +114,58 @@ func TestServedRustWASM(t *testing.T) {
 	near(peak, 0.5923312500000001)
 	near(value("life_vertical_state", 0), 0)
 	t.Logf("jump peak %.12f m; artifact %d bytes; SHA256 %s", peak, len(binary), manifest.SHA256)
+
+	// Use the actual served layout, rather than a second hand-maintained fixture.
+	var layout struct {
+		Bounds [4]float64
+		Placements []struct {
+			ID string
+			X, Z, W, D float64
+			Entry struct { X, Z float64 }
+		}
+	}
+	if err := json.Unmarshal(get("/static/city/hero-block.json", "application/json"), &layout); err != nil {
+		t.Fatal(err)
+	}
+	if len(layout.Placements) != 8 {
+		t.Fatalf("expected 8 placements, got %d", len(layout.Placements))
+	}
+	eq(call("life_world_reset", f(layout.Bounds[0]), f(layout.Bounds[1]), f(layout.Bounds[2]), f(layout.Bounds[3])), 1)
+	eq(call("life_street_count"), 292)
+	sidewalks := 0
+	for i := uint64(0); i < 292; i++ {
+		kind := math.Float64frombits(call("life_street_field", i, 0))
+		if kind == 1 {
+			sidewalks++
+			w := math.Float64frombits(call("life_street_field", i, 3))
+			d := math.Float64frombits(call("life_street_field", i, 4))
+			if math.Min(w, d) < 1.8-1e-8 {
+				t.Fatal("narrow sidewalk")
+			}
+		}
+	}
+	if sidewalks != 40 {
+		t.Fatalf("expected 40 sidewalk rectangles, got %d", sidewalks)
+	}
+	for _, b := range layout.Placements {
+		eq(call("life_building_clear", f(b.X), f(b.Z), f(b.W), f(b.D)), 1)
+		eq(call("life_entry_on_sidewalk", f(b.Entry.X), f(b.Entry.Z)), 1)
+		eq(call("life_add_rect", f(b.X), f(b.Z), f(b.W), f(b.D)), 1)
+	}
+	for _, b := range layout.Placements {
+		eq(call("life_free_circle", f(b.X), f(b.Z), f(.32)), 0)
+		eq(call("life_free_circle", f(b.Entry.X), f(b.Entry.Z), f(.32)), 1)
+	}
+	checks := 0
+	for _, road := range []float64{-9.75, 9.75} {
+		for step := 0; step <= 232; step++ {
+			v := -29 + float64(step)/4
+			for _, off := range []float64{-4.38, -3.8, -3.22, 3.22, 3.8, 4.38} {
+				eq(call("life_free_circle", f(road+off), f(v), f(.32)), 1)
+				eq(call("life_free_circle", f(v), f(road+off), f(.32)), 1)
+				checks += 2
+			}
+		}
+	}
+	t.Logf("Rust WASM layout: %d buildings, %d street parts, %d sidewalks, %d pedestrian samples", len(layout.Placements), 292, sidewalks, checks)
 }
