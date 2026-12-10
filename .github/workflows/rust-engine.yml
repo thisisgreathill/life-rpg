@@ -71,3 +71,11 @@ jobs:
           cd tools/wasm-smoke
           go mod download
           ENGINE_SERVER_URL=http://127.0.0.1:18765 go test -mod=mod -v -count=1 -timeout=60s ./...
+      - name: Validate real GLB scene data using Rust
+        working-directory: tools/asset-inspect
+        run: |
+          cargo generate-lockfile
+          cat Cargo.lock
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked -- --nocapture
