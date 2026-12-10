@@ -1,6 +1,7 @@
 //! Deterministic city physics. No browser or rendering dependencies.
 pub mod abi;
 pub mod architecture;
+pub mod camera;
 pub mod glb;
 pub mod physics;
 pub mod render;
