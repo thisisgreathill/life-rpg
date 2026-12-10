@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chromedp/cdproto/log"
+	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 )
 
@@ -32,9 +34,19 @@ func TestRustWebGPUPreview(t *testing.T) {
 	defer cancel()
 	ctx, timeout := context.WithTimeout(ctx, 90*time.Second)
 	defer timeout()
+	chromedp.ListenTarget(ctx, func(event interface{}) {
+		switch ev := event.(type) {
+		case *log.EventEntryAdded:
+			t.Logf("browser %s: %s", ev.Entry.Level, ev.Entry.Text)
+		case *runtime.EventExceptionThrown:
+			t.Logf("browser exception: %+v", ev.ExceptionDetails)
+		}
+	})
 	var state, status string
 	var shot []byte
 	err := chromedp.Run(ctx,
+		log.Enable(),
+		runtime.Enable(),
 		chromedp.Navigate(base+"/static/city/rust-preview/"),
 		chromedp.WaitVisible("#status[data-state=ready], #status[data-state=error]", chromedp.ByQuery),
 		chromedp.AttributeValue("#status", "data-state", &state, nil, chromedp.ByQuery),
@@ -69,7 +81,7 @@ func TestRustWebGPUPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(colors) < 40 {
-		t.Fatalf("blank or trivial WebGPU canvas: %d sampled colors", len(colors))
+		t.Fatalf("blank or trivial WebGPU canvas: %dx%d, %d sampled colors, first pixel %v, status %s", bounds.Dx(), bounds.Dy(), len(colors), img.At(bounds.Min.X, bounds.Min.Y), status)
 	}
 	t.Logf("Chromium WebGPU canvas %dx%d, %d sampled RGB colors; %s", bounds.Dx(), bounds.Dy(), len(colors), status)
 }
