@@ -113,7 +113,7 @@ for(let x=-40;x<41;x+=4){cyl(scene,x,.12,-39.5,.055,.94,0x53616a);box(scene,x+2,
 for(let i=0;i<24;i++){const x=-73+i*6.2,z=-90-rnd()*18,w=3.7+rnd()*3,d=4+rnd()*3,height=9+rnd()*28;const m=box(scene,x,-.05,z,w,height,d,[0x778f9b,0x9cabb1,0xaab2b4,0x8f99aa][i%4],false);box(scene,x,height-.05,z,w*.73,.6,d*.73,0xb2bbb9,false);for(let y=2;y<height-1;y+=3)box(scene,x,y,z+d/2+.03,w*.75,.22,.055,0xadc9cf,false)}
 for(const z of [-31,-28,28,31]){for(const x of [-4,4]){cyl(scene,x,0,z,.43,.58,0xc6b59a,10);sphere(scene,x,.66,z,.43,0x597b4c);for(let j=0;j<4;j++)sphere(scene,x+Math.cos(j*1.57)*.29,.84,z+Math.sin(j*1.57)*.29,.13,0xb44a78)}}
 for(const x of [-15.5,15.5])for(const z of [-28,-26,26,28]){const lamp=mesh(new T.SphereGeometry(.15,10,8),glow(0xffd9a3),scene,x,3.59,z,false)}
-for(const x of roads)for(const z of roads){cyl(scene,x+4.85,0,z-4.85,.08,3.8,0x48525b);box(scene,x+4.85,3.4,z-4.85,.3,.72,.28,0x26353d);mesh(new T.SphereGeometry(.09,10,8),glow(0x5cdb94),scene,x+4.85,3.55,z-4.69,false);mesh(new T.SphereGeometry(.09,10,8),mat(0x492a2b),scene,x+4.85,3.96,z-4.69,false)}
+for(const x of roads)for(const z of roads){cyl(scene,x+2.825,0,z-2.825,.065,3.8,0x48525b);box(scene,x+2.825,3.4,z-2.825,.3,.72,.28,0x26353d);mesh(new T.SphereGeometry(.09,10,8),glow(0x5cdb94),scene,x+2.825,3.55,z-2.665,false);mesh(new T.SphereGeometry(.09,10,8),mat(0x492a2b),scene,x+2.825,3.96,z-2.665,false)}
 // Tiny cafe terraces stay outside the existing building collision envelopes.
 for(const x of [18,23]){for(const z of [27,30]){cyl(scene,x,0,z,.065,2.2,0x8b7766);const umbrella=mesh(new T.ConeGeometry(1.35,.44,12),mat(0xe1c5a0),scene,x,2.21,z);cyl(scene,x,0,z,.65,.75,0x98765c)}}
 
