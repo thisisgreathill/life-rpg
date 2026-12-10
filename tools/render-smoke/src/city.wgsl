@@ -2,7 +2,7 @@
 @group(0) @binding(1) var albedo_sampler: sampler;
 struct Camera {
     eye: vec4<f32>,
-    target: vec4<f32>,
+    look_at: vec4<f32>,
 }
 @group(0) @binding(2) var<uniform> camera: Camera;
 
@@ -23,7 +23,7 @@ fn vs_main(
     @location(3) uv: vec2<f32>,
     @location(4) material: vec3<f32>,
 ) -> VertexOut {
-    let forward = normalize(camera.target.xyz - camera.eye.xyz);
+    let forward = normalize(camera.look_at.xyz - camera.eye.xyz);
     let right = normalize(cross(forward, vec3<f32>(0.0, 1.0, 0.0)));
     let up = cross(right, forward);
     let delta = position - camera.eye.xyz;
