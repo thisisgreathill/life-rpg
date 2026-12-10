@@ -12,3 +12,6 @@ Drive the teal car near the central plaza (G). If no car is owned, it is a label
 
 ## V0.13 Ocean Drive
 Original procedural geometry and materials: gradient sky with sun, environment reflection map, asphalt/stone textures, facade detail, palm trees, waterfront skyline, cafe terraces, traffic lights, sculpted vehicle meshes and rounded articulated people. L toggles sunset/day/night. Waterfront is scenery beyond existing traversable boundaries. No GTA assets, no external commercial model pack, no photorealistic claim. Actual visual quality, browser GPU performance and model rendering not yet measured.
+
+## V0.14 Physics
+Fixed 120 Hz step, 9.81 m/s² gravity, circle-vs-AABB and three-circle car footprint, bicycle steering, rolling resistance, braking, moving street obstacles, pushable bins, jointed knees and elbows and procedural bump textures. This is a simplified planar custom physics simulation, not a general rigid-body engine. Automated pure-math checks: `node scripts/test-city-physics.mjs`. Browser FPS and visuals are not measured. No new runtime dependency.
