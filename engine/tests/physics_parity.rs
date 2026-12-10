@@ -1,10 +1,7 @@
 use life_engine::physics::*;
 
 fn near(actual: f64, expected: f64) {
-    assert!(
-        (actual - expected).abs() < 1e-8,
-        "{actual} != {expected}"
-    );
+    assert!((actual - expected).abs() < 1e-8, "{actual} != {expected}");
 }
 
 fn open(_: f64, _: f64, _: f64) -> bool {
