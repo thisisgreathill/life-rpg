@@ -38,12 +38,8 @@ pub(crate) fn load_city(bytes: &[u8]) -> (Scene, import::Materials) {
         .position(|p| p["id"].as_str() == Some("properties"))
         .expect("Casa Marina");
     let mut scene = Scene::city_with_import(&buildings, Some(imported)).expect("city geometry");
-    let dressing = life_engine::dressing::ocean_drive();
-    let base = scene.vertices.len() as u32;
-    scene.vertices.extend(dressing.vertices);
-    scene
-        .indices
-        .extend(dressing.indices.into_iter().map(|i| base + i));
+    scene.append(life_engine::dressing::ocean_drive());
+    scene.append(life_engine::vegetation::palms());
     let materials = import::append_bytes(&mut scene, &buildings[imported], bytes);
     (scene, materials)
 }

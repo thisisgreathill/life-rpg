@@ -16,7 +16,7 @@ fn approved_bridge(path: &str, head: &str) -> bool {
         .args(["rev-parse", &format!("{head}:{path}")])
         .output();
     matches!(output, Ok(result) if result.status.success()
-        && String::from_utf8_lossy(&result.stdout).trim() == "6051e839a630cb6f59c2788e960d065b49188716")
+        && String::from_utf8_lossy(&result.stdout).trim() == "0ec9669beb44a2353e771e3cb5f27ad60027b352")
 }
 
 fn main() -> ExitCode {

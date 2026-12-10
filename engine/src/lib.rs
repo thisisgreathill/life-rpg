@@ -7,3 +7,4 @@ pub mod glb;
 pub mod physics;
 pub mod render;
 pub mod street;
+pub mod vegetation;

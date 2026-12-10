@@ -33,7 +33,7 @@ fn srgb_to_linear(v: f32) -> f32 {
     }
 }
 
-fn color(rgb: u32) -> [f32; 3] {
+pub(crate) fn color(rgb: u32) -> [f32; 3] {
     [16, 8, 0].map(|shift| srgb_to_linear(((rgb >> shift) & 255) as f32 / 255.0))
 }
 
@@ -47,6 +47,13 @@ fn rotate([x, y, z]: [f32; 3], quarter_turns: u32) -> [f32; 3] {
 }
 
 impl Scene {
+    pub fn append(&mut self, other: Self) {
+        let base = self.vertices.len() as u32;
+        self.vertices.extend(other.vertices);
+        self.indices
+            .extend(other.indices.into_iter().map(|i| base + i));
+    }
+
     // Each face has independent vertices for sharp normals; triangles wind outward.
     #[rustfmt::skip]
     pub(crate) fn cuboid(&mut self, geometry: [f64; 6], rgb: u32, offset: [f32; 2], rotation: u32) {
