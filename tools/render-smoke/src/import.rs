@@ -10,7 +10,10 @@ pub struct Materials {
 }
 
 pub fn append(scene: &mut Scene, building: &Building) -> Materials {
-    assert_eq!(building.quarter_turns, 0, "curated north-facing facade only");
+    assert_eq!(
+        building.quarter_turns, 0,
+        "curated north-facing facade only"
+    );
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../internal/web/city/assets/urban-facade-c005a75d1636");
     let mut bytes = Vec::new();
@@ -30,12 +33,7 @@ pub fn append(scene: &mut Scene, building: &Building) -> Materials {
         let source = &blob[view.offset()..view.offset() + view.length()];
         let decoded = image::load_from_memory(source).expect("decode embedded image");
         let rgba = decoded.to_rgba8();
-        let scaled = image::imageops::resize(
-            &rgba,
-            SIZE,
-            SIZE,
-            image::imageops::FilterType::Triangle,
-        );
+        let scaled = image::imageops::resize(&rgba, SIZE, SIZE, image::imageops::FilterType::Triangle);
         materials.layers.push(scaled.into_raw());
     }
     assert_eq!(materials.layers.len(), 10);
