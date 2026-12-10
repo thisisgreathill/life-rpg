@@ -2,6 +2,7 @@ use crate::import;
 use life_engine::render::Scene;
 use wgpu::util::DeviceExt;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct Frame<'a> {
     pub device: &'a wgpu::Device,
     pub queue: &'a wgpu::Queue,
@@ -217,6 +218,7 @@ impl Prepared {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn encode(
     frame: Frame<'_>,
     scene: &Scene,

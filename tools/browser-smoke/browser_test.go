@@ -65,11 +65,11 @@ func TestRustWebGPUPreview(t *testing.T) {
 			colors[[3]uint32{r, g, b}] = struct{}{}
 		}
 	}
-	if len(colors) < 40 {
-		t.Fatalf("blank or trivial WebGPU canvas: %d sampled colors", len(colors))
-	}
 	if err := os.WriteFile("browser-preview.png", shot, 0644); err != nil {
 		t.Fatal(err)
+	}
+	if len(colors) < 40 {
+		t.Fatalf("blank or trivial WebGPU canvas: %d sampled colors", len(colors))
 	}
 	t.Logf("Chromium WebGPU canvas %dx%d, %d sampled RGB colors; %s", bounds.Dx(), bounds.Dy(), len(colors), status)
 }

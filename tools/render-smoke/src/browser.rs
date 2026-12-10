@@ -1,8 +1,24 @@
 use crate::{gpu, scene};
+use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{HtmlCanvasElement, Response};
+
+thread_local! {
+    static FRAME_LOOP: RefCell<Option<Closure<dyn FnMut()>>> = const { RefCell::new(None) };
+}
+
+fn schedule_frame() -> Result<i32, JsValue> {
+    FRAME_LOOP.with_borrow(|slot| {
+        let callback = slot
+            .as_ref()
+            .ok_or_else(|| error("frame loop unavailable"))?;
+        web_sys::window()
+            .ok_or_else(|| error("window unavailable"))?
+            .request_animation_frame(callback.as_ref().unchecked_ref())
+    })
+}
 
 fn error(message: &str) -> JsValue {
     JsValue::from_str(message)
@@ -19,10 +35,7 @@ pub fn start() {
         };
         let result = run().await;
         match result {
-            Ok(()) => {
-                status.set_text_content(Some("Rust WebGPU frame rendered"));
-                let _ = status.set_attribute("data-state", "ready");
-            }
+            Ok(()) => {}
             Err(err) => {
                 status.set_text_content(Some(&format!("Rust WebGPU unavailable: {err:?}")));
                 let _ = status.set_attribute("data-state", "error");
@@ -89,26 +102,48 @@ async fn run() -> Result<(), JsValue> {
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
     });
-    let frame = surface
-        .get_current_texture()
-        .map_err(|e| error(&e.to_string()))?;
-    let view = frame.texture.create_view(&Default::default());
+    let prepared = gpu::Prepared::new(&device, &queue, config.format, &scene, &materials);
     let depth_view = depth.create_view(&Default::default());
-    let mut encoder = device.create_command_encoder(&Default::default());
-    gpu::encode(
-        gpu::Frame {
-            device: &device,
-            queue: &queue,
-            color_view: &view,
-            depth_view: &depth_view,
-            format: config.format,
-        },
-        &scene,
-        &materials,
-        [34.0, 26.0, -48.0, 2.0, 0.0, 2.0, 0.0, 0.0],
-        &mut encoder,
-    );
-    queue.submit([encoder.finish()]);
-    frame.present();
+    let status = document
+        .get_element_by_id("status")
+        .ok_or_else(|| error("status unavailable"))?;
+    let mut frames = 0_u32;
+    let callback = Closure::<dyn FnMut()>::new(move || {
+        // Keep the surface, device and resources alive for the page lifetime.
+        let _instance = &instance;
+        let _depth = &depth;
+        let frame = match surface.get_current_texture() {
+            Ok(frame) => frame,
+            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
+                surface.configure(&device, &config);
+                let _ = schedule_frame();
+                return;
+            }
+            Err(err) => {
+                status.set_text_content(Some(&format!("WebGPU frame error: {err}")));
+                let _ = status.set_attribute("data-state", "error");
+                return;
+            }
+        };
+        let view = frame.texture.create_view(&Default::default());
+        let mut encoder = device.create_command_encoder(&Default::default());
+        prepared.draw(
+            &queue,
+            &view,
+            &depth_view,
+            [34.0, 26.0, -48.0, 2.0, 0.0, 2.0, 0.0, 0.0],
+            &mut encoder,
+        );
+        queue.submit([encoder.finish()]);
+        frame.present();
+        frames = frames.saturating_add(1);
+        if frames == 3 {
+            status.set_text_content(Some("Rust WebGPU frame rendered"));
+            let _ = status.set_attribute("data-state", "ready");
+        }
+        let _ = schedule_frame();
+    });
+    FRAME_LOOP.with_borrow_mut(|slot| *slot = Some(callback));
+    schedule_frame()?;
     Ok(())
 }
